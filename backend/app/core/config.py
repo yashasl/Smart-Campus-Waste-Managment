@@ -3,10 +3,15 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_SECRET_KEY = "dev-only-insecure-secret-change-me-please-32-chars"
+PLACEHOLDER_SECRET_KEYS = {
+    DEFAULT_SECRET_KEY,
+    "replace-with-a-long-random-string-at-least-32-chars",
+}
 ENV_FILE = PROJECT_ROOT / ".env"
 
 
@@ -23,7 +28,7 @@ class Settings(BaseSettings):
     api_prefix: str = "/api/v1"
 
     secret_key: str = Field(
-        default="dev-only-insecure-secret-change-me-please-32-chars",
+        default=DEFAULT_SECRET_KEY,
         min_length=16,
     )
     access_token_expire_minutes: int = 60
@@ -50,6 +55,17 @@ class Settings(BaseSettings):
     max_active_assignments_per_staff: int = 0
     login_rate_limit_attempts: int = 5
     login_rate_limit_window_seconds: int = 300
+
+    @model_validator(mode="after")
+    def require_strong_secret_in_production(self) -> "Settings":
+        if self.is_production and (
+            self.secret_key in PLACEHOLDER_SECRET_KEYS or len(self.secret_key) < 32
+        ):
+            raise ValueError(
+                "SECRET_KEY must be set to a unique value of at least 32 characters "
+                "when APP_ENV=production."
+            )
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:
