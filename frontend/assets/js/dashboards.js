@@ -19,6 +19,7 @@ import {
   STATUS_LABELS,
   STATUS_ORDER,
 } from "./config.js";
+import { loadReferenceData } from "./locations.js";
 import { initProtectedPage } from "./shell.js";
 import {
   openRejectDialog,
@@ -317,12 +318,7 @@ async function initFilterableComplaintList({
   let categories = [];
   let buildings = [];
   try {
-    const [categoryData, buildingData] = await Promise.all([
-      api.get("/config/reference"),
-      api.get("/config/reference"),
-    ]);
-    categories = categoryData.categories || [];
-    buildings = buildingData.buildings || [];
+    ({ categories, buildings } = await loadReferenceData());
   } catch {
     categories = [];
     buildings = [];
