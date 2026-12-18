@@ -44,6 +44,7 @@ class HistoryEvent(str, enum.Enum):
     routed = "routed"
     routing_unmatched = "routing_unmatched"
     routing_ambiguous = "routing_ambiguous"
+    manually_routed = "manually_routed"
     work_assigned = "work_assigned"
     status_changed = "status_changed"
     resolved = "resolved"

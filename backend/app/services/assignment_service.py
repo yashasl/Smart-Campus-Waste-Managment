@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.exceptions import AppError
 from app.models.complaint import Complaint
+from app.models.department import Department
 from app.models.enums import ComplaintStatus, HistoryEvent, Role
 from app.models.user import User
 from app.services.complaint_service import (
@@ -61,6 +62,54 @@ def record_work_assignment(
         metadata={
             "assigned_to": assigned_to,
             "previous_assigned_to": old_assigned_to,
+        },
+    )
+
+    db.commit()
+    db.refresh(complaint)
+    return complaint
+
+
+def route_to_department(
+    db: Session,
+    complaint: Complaint,
+    actor: User,
+    department_id: int,
+    note: str | None,
+    expected_version: int | None,
+) -> Complaint:
+    """Super Admin manually routes (or re-routes) a complaint to a department.
+    Complaints that matched no routing rule stay unassigned until this happens,
+    so no Facility Manager can see them."""
+    ensure_complaint_version(complaint, expected_version)
+
+    if complaint.status in (ComplaintStatus.resolved, ComplaintStatus.rejected):
+        raise AppError(
+            409,
+            "Closed complaints cannot be routed to another department.",
+            "invalid_transition",
+        )
+
+    department = db.get(Department, department_id)
+    if department is None or not department.is_active:
+        raise AppError(422, "Please choose an active department.", "invalid_department")
+    if complaint.department_id == department.id:
+        raise AppError(409, "The complaint is already routed to that department.", "no_change")
+
+    previous_department_id = complaint.department_id
+    complaint.department_id = department.id
+    touch(complaint)
+
+    add_history(
+        db,
+        complaint,
+        actor=actor,
+        event_type=HistoryEvent.manually_routed.value,
+        note=(note or "").strip() or f"Routed to {department.name}.",
+        new_status=complaint.status.value,
+        metadata={
+            "department_id": department.id,
+            "previous_department_id": previous_department_id,
         },
     )
 

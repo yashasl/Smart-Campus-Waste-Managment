@@ -197,6 +197,7 @@ All endpoints are under `/api/v1`.
 - `GET /complaints/{id}` — complaint detail, attachments, history
 - `PATCH /complaints/{id}/work-assignment` — Facility Manager records cleaning crew (moves to in_progress)
 - `PATCH /complaints/{id}/status` — Facility Manager/Super Admin change status (under_review → in_progress → resolved; reject)
+- `PATCH /complaints/{id}/department` — Super Admin routes an unrouted complaint (or re-routes an open one) to a department
 - `GET /complaints/{id}/attachments/{attachment_id}` — authorized attachment download
 
 ### Configuration
@@ -229,7 +230,7 @@ All endpoints are under `/api/v1`.
 - **JWT in HttpOnly cookie**, never stored in browser `localStorage`. CSRF double-submit protects state-changing browser requests.
 - **Cleaning crew identity hidden from reporters** unless the crew is recorded on the complaint via work assignment.
 - **Reference IDs** generated transactionally as `SWR-YYYY-NNNNN` with a row-locked counter table.
-- **Routing precedence:** active category→department rule (lowest priority wins), then category default department, then campus-area department, otherwise admin manual-routing queue.
+- **Routing precedence:** active category→department rule (lowest priority wins), then category default department, then campus-area department, otherwise the "Needs routing" queue, where the Super Admin routes it manually from the complaint page.
 - **Status workflow:** Submitted → Under Review → In Progress → Resolved; Submitted/Under Review can be Rejected. Resolved is terminal and requires a resolution note.
 - **Optimistic locking** via `version`; concurrent updates return `409 version_conflict`.
 - **Uploads:** max 3 images, 5 MB each, JPG/PNG/WebP validated by magic byte and extension, stored outside public web root and served only through authorized endpoints.

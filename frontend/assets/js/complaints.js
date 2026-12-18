@@ -378,6 +378,7 @@ const HISTORY_ICON = {
   routed: "route",
   routing_unmatched: "alert-triangle",
   routing_ambiguous: "alert-triangle",
+  manually_routed: "route",
   work_assigned: "user-plus",
   status_changed: "activity",
   resolved: "check-circle",
@@ -394,6 +395,8 @@ function historyTitle(entry) {
       return "Needs manual routing";
     case "routing_ambiguous":
       return "Routing needs review";
+    case "manually_routed":
+      return "Routed by Super Admin";
     case "work_assigned":
       return `Work assigned to ${entry.event_metadata?.assigned_to || "cleaning staff"}`;
     case "status_changed":
@@ -522,6 +525,7 @@ function renderDetail({ user, complaint, history, root, reload }) {
   const canOperate = isSuperAdmin || isFacilityManager;
   const canRecordWorkAssignment = isFacilityManager && complaint.status !== "resolved" && complaint.status !== "rejected";
   const resolved = complaint.status === "resolved";
+  const canRoute = isSuperAdmin && !["resolved", "rejected"].includes(complaint.status);
 
   const meta = [
     ["Category", escapeHtml(complaint.category?.name || "—")],
@@ -584,6 +588,13 @@ function renderDetail({ user, complaint, history, root, reload }) {
     : "";
 
   let actionButtons = "";
+  if (canRoute) {
+    actionButtons += `<button type="button" class="btn ${
+      complaint.department ? "btn-secondary" : "btn-primary"
+    } btn-block" data-action="route">${icon("route", 17)}<span>${
+      complaint.department ? "Change department" : "Route to department"
+    }</span></button>`;
+  }
   if (canRecordWorkAssignment) {
     actionButtons += `<button type="button" class="btn btn-primary btn-block" data-action="work-assignment">${icon(
       "user-plus",
@@ -772,10 +783,96 @@ function bindDetailActions({ user, complaint, root, reload }) {
     openWorkAssignmentDialog({ complaint, reload })
   );
 
+  const routeButton = root.querySelector('[data-action="route"]');
+  routeButton?.addEventListener("click", () => openRouteDialog({ complaint, reload }));
+
   const resolveButton = root.querySelector('[data-action="resolve"]');
   resolveButton?.addEventListener("click", () =>
     openResolveDialog({ complaint, reload, button: resolveButton })
   );
+}
+
+export async function openRouteDialog({ complaint, reload }) {
+  let departments = [];
+  try {
+    ({ departments } = await loadReferenceData());
+  } catch (error) {
+    toast(friendlyError(error), "error");
+    return;
+  }
+
+  const form = document.createElement("form");
+  form.id = "route-form";
+  form.className = "modal-form";
+  form.noValidate = true;
+  form.innerHTML = `<div id="route-alert" class="alert hidden"></div>
+    <div class="field">
+      <label for="route-department">Responsible department <span class="required">*</span></label>
+      <select class="select" id="route-department" name="department_id" required></select>
+      <div class="field-error" data-error-for="department_id"></div>
+    </div>
+    <div class="field">
+      <label for="route-note">Timeline note (optional)</label>
+      <textarea class="textarea" id="route-note" name="note" maxlength="2000" rows="2" placeholder="Why this department is responsible…"></textarea>
+    </div>
+    <div class="alert alert-info">${icon(
+      "info",
+      18
+    )}<div>The department's Facility Managers will see this complaint in their queue.</div></div>`;
+  fillSelect(
+    form.querySelector("#route-department"),
+    departments.filter((item) => item.id !== complaint.department?.id),
+    { placeholder: "Choose a department" }
+  );
+
+  const footer = document.createElement("div");
+  footer.innerHTML = `<button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+    <button type="submit" form="route-form" class="btn btn-primary" id="confirm-route">Route complaint</button>`;
+
+  const modal = openModal({
+    title: complaint.department ? "Change department" : "Route to department",
+    subtitle: `${complaint.reference} · ${complaint.title}`,
+    content: form,
+    footer,
+    size: "modal-lg",
+  });
+  footer.querySelector("[data-close-modal]")?.addEventListener("click", modal.close);
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const alertBox = form.querySelector("#route-alert");
+    const select = form.elements.namedItem("department_id");
+    const errorSlot = form.querySelector('[data-error-for="department_id"]');
+    errorSlot.textContent = "";
+    clearFormAlert(alertBox);
+    if (!select.value) {
+      errorSlot.textContent = "Choose the department responsible for this complaint.";
+      select.setAttribute("aria-invalid", "true");
+      select.focus();
+      return;
+    }
+    const submit = form.querySelector("#confirm-route");
+    setButtonLoading(submit, true, "Routing…");
+    try {
+      await api.patch(`/complaints/${complaint.id}/department`, {
+        department_id: Number(select.value),
+        note: form.elements.namedItem("note").value.trim() || null,
+        expected_version: complaint.version,
+      });
+      modal.close();
+      toast("The complaint has been routed.", "success", "Department updated");
+      await reload();
+    } catch (error) {
+      setButtonLoading(submit, false);
+      setFormAlert(alertBox, friendlyError(error), "error");
+      if (error instanceof ApiError && error.code === "version_conflict") {
+        setTimeout(async () => {
+          modal.close();
+          await reload();
+        }, 1200);
+      }
+    }
+  });
 }
 
 export async function openWorkAssignmentDialog({ complaint, reload }) {

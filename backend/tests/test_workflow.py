@@ -268,3 +268,81 @@ def test_super_admin_manages_facility_managers(client, seed_data, tokens):
     assert updated.status_code == 200, updated.text
     assert updated.json()["department_id"] == seed_data["departments"]["caf"]
     assert updated.json()["is_active"] is False
+
+
+def route(client, tokens, complaint_id, department_id, *, version=None, note=None, role="admin"):
+    body = {"department_id": department_id}
+    if version is not None:
+        body["expected_version"] = version
+    if note is not None:
+        body["note"] = note
+    return client.patch(
+        f"/api/v1/complaints/{complaint_id}/department",
+        json=body,
+        headers=bearer(tokens[role]),
+    )
+
+
+def test_unrouted_complaint_reaches_fm_after_manual_routing(
+    client, seed_data, tokens, make_complaint
+):
+    # "Other" at a custom location matches no rule, default or area mapping
+    complaint = make_complaint(
+        category_id=seed_data["categories"]["other"],
+        building_id=seed_data["buildings"]["custom"],
+        campus_area_id=None,
+        floor_id=None,
+        custom_location="Behind the parking shed",
+    ).json()
+    assert complaint["department"] is None
+
+    fm_list = client.get("/api/v1/complaints", headers=bearer(tokens["fm"]))
+    assert fm_list.json()["total"] == 0
+
+    # Only super admins can route
+    assert route(client, tokens, complaint["id"], seed_data["departments"]["hsk"], role="fm").status_code == 403
+    assert route(client, tokens, complaint["id"], seed_data["departments"]["hsk"], role="user").status_code == 403
+
+    # Unknown department and stale version are rejected
+    assert route(client, tokens, complaint["id"], 999999).status_code == 422
+    stale = route(client, tokens, complaint["id"], seed_data["departments"]["hsk"], version=99)
+    assert stale.status_code == 409
+    assert stale.json()["error"]["code"] == "version_conflict"
+
+    routed = route(
+        client,
+        tokens,
+        complaint["id"],
+        seed_data["departments"]["hsk"],
+        version=complaint["version"],
+        note="Parking shed is cleaned by housekeeping.",
+    )
+    assert routed.status_code == 200, routed.text
+    assert routed.json()["department"]["id"] == seed_data["departments"]["hsk"]
+    assert routed.json()["version"] == complaint["version"] + 1
+
+    # Routing to the same department again is a no-op error
+    again = route(client, tokens, complaint["id"], seed_data["departments"]["hsk"])
+    assert again.status_code == 409
+    assert again.json()["error"]["code"] == "no_change"
+
+    fm_list = client.get("/api/v1/complaints", headers=bearer(tokens["fm"]))
+    assert [item["id"] for item in fm_list.json()["items"]] == [complaint["id"]]
+
+    history = client.get(
+        f"/api/v1/complaints/{complaint['id']}/history", headers=bearer(tokens["admin"])
+    ).json()
+    routed_events = [entry for entry in history if entry["event_type"] == "manually_routed"]
+    assert len(routed_events) == 1
+    assert routed_events[0]["event_metadata"]["previous_department_id"] is None
+    assert routed_events[0]["note"] == "Parking shed is cleaned by housekeeping."
+
+
+def test_closed_complaints_cannot_be_rerouted(client, seed_data, tokens, make_complaint):
+    complaint = make_complaint().json()
+    rejected = advance(client, tokens, complaint["id"], "rejected", note="Duplicate report.")
+    assert rejected.status_code == 200, rejected.text
+
+    attempt = route(client, tokens, complaint["id"], seed_data["departments"]["caf"])
+    assert attempt.status_code == 409
+    assert attempt.json()["error"]["code"] == "invalid_transition"

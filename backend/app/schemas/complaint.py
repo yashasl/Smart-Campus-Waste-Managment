@@ -122,6 +122,14 @@ class WorkAssignmentIn(BaseModel):
         return value.strip() if isinstance(value, str) else value
 
 
+class RouteComplaintIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    department_id: int
+    note: str | None = Field(default=None, max_length=2000)
+    expected_version: int | None = None
+
+
 class StatusUpdateIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

@@ -28,11 +28,12 @@ from app.schemas.complaint import (
     ComplaintCreate,
     ComplaintHistoryOut,
     ComplaintOut,
+    RouteComplaintIn,
     StatusUpdateIn,
     WorkAssignmentIn,
 )
 from app.services.assignment_service import record_work_assignment as assign_work
-from app.services.assignment_service import transition_status
+from app.services.assignment_service import route_to_department, transition_status
 from app.services.complaint_service import (
     apply_complaint_filters,
     create_complaint,
@@ -206,6 +207,28 @@ def record_work_assignment(
         payload.expected_version,
     )
     return serialize_complaint(updated, fm, include_attachments=True)
+
+
+@router.patch("/{complaint_id}/department", response_model=ComplaintOut)
+def route_complaint_manually(
+    complaint_id: int,
+    payload: RouteComplaintIn,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_roles(Role.super_admin)),
+    _: None = Depends(verify_csrf),
+) -> ComplaintOut:
+    complaint = load_complaint(db, complaint_id)
+    if complaint is None:
+        raise AppError(404, "Complaint not found.", "not_found")
+    updated = route_to_department(
+        db,
+        complaint,
+        admin,
+        payload.department_id,
+        payload.note,
+        payload.expected_version,
+    )
+    return serialize_complaint(updated, admin, include_attachments=True)
 
 
 @router.patch("/{complaint_id}/status", response_model=ComplaintOut)
