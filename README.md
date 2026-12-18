@@ -1,0 +1,262 @@
+# Smart Campus Waste Reporting & Management System
+
+CampusCycle helps a campus close the waste-management loop:
+
+**Report → Route → Resolve → Learn.**
+
+Users report overflowing bins, spills, and litter with a photo and exact location. Reports route automatically to the responsible department, Facility Managers record the cleaning crew and resolve jobs with resolution notes, and the Super Admin tracks workloads, hotspots, and resolution trends across the campus.
+
+This repository contains a complete local (non-Docker) setup:
+- **Backend:** FastAPI + SQLAlchemy + PostgreSQL + Alembic + pytest
+- **Frontend:** vanilla HTML/CSS/JavaScript served by the same FastAPI app
+- **Auth:** short-lived JWT in an `HttpOnly` cookie + double-submit CSRF (`scw_access_token`, `scw_csrf_token`) on `X-CSRF-Token`
+
+> **No Docker.** The original plan used Docker Compose, but the project was switched to a simple local PostgreSQL setup per requirements.
+
+## Project layout
+
+```
+Smart-Campus-Waste-Managment/
+├── backend/                # FastAPI application
+│   ├── app/                # routes, services, models, schemas, core
+│   ├── alembic/            # database migrations
+│   ├── scripts/            # seed_data.py, create_admin.py
+│   └── tests/              # pytest suite
+├── frontend/               # vanilla UI served by FastAPI StaticFiles
+│   ├── index.html          # public landing page
+│   ├── login.html, register.html
+│   └── pages/              # user, facility-manager, super-admin views
+│   └── assets/css, assets/js
+├── uploads/                # runtime attachment storage (not publicly mounted)
+├── .env                    # local dev config (gitignored)
+├── .env.example            # documented config template
+├── requirements.txt        # pinned Python dependencies
+└── README.md
+```
+
+## Prerequisites
+
+- Python **3.14+** with `venv`
+- **PostgreSQL** installed locally (not Docker)
+  - macOS/Homebrew: `brew install postgresql@18`, then `brew services start postgresql@18`
+  - Windows: PostgreSQL installer from https://www.postgresql.org/
+- A database role and database for the app
+
+## 1. Backend setup
+
+Create and activate the virtual environment:
+
+```bash
+cd Smart-Campus-Waste-Managment/backend
+python -m venv .venv
+.venv\Scripts\activate   # Windows PowerShell
+# source .venv/bin/activate   # macOS/Linux
+
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### Local PostgreSQL database
+
+Create a role and database that match your `.env`. Example (PostgreSQL superuser):
+
+```sql
+CREATE ROLE smartcampus WITH LOGIN PASSWORD 'smartcampus';
+CREATE DATABASE smart_campus OWNER smartcampus;
+CREATE DATABASE smart_campus_test OWNER smartcampus;
+```
+
+On Windows you may use `psql -U postgres` if your local install trusts local connections.
+
+### Environment variables
+
+Copy `.env.example` to `.env` and edit the database URL/ports:
+
+```bash
+cp .env.example .env
+```
+
+Important `.env` keys:
+
+| Key | Meaning |
+|---|---|
+| `DATABASE_URL` | app database connection string |
+| `TEST_DATABASE_URL` | test database connection string (must end `_test`) |
+| `SECRET_KEY` | JWT signing key (change in production) |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | JWT lifetime |
+| `COOKIE_SECURE` | `true` only behind HTTPS |
+| `COOKIE_DOMAIN` | cookie domain, leave empty for localhost |
+| `MAX_UPLOAD_MB` | max attachment size (default `5`) |
+| `MAX_ATTACHMENTS` | max photos per report (default `3`) |
+
+The included `.env` is gitignored and points at a local PostgreSQL instance. `.env.example` documents the defaults.
+
+### Migrate the schema
+
+```bash
+alembic upgrade head
+```
+
+### Seed reference data
+
+```bash
+python scripts/seed_data.py
+```
+
+Seed creates departments, buildings, campus areas, floors, waste categories, and routing rules.
+
+### Create the first Super Admin
+
+No default password is shipped:
+
+```bash
+ADMIN_PASSWORD='Campus1234' python scripts/create_admin.py \
+  --full-name "Campus Super Admin" --email admin@campus.edu
+```
+
+Use `--update-password` to rotate an existing Super Admin's password.
+
+### Run the API server
+
+```bash
+python -m uvicorn app.main:app --reload
+```
+
+Open:
+
+- API root/docs: `http://127.0.0.1:8000/docs`
+- Health check: `http://127.0.0.1:8000/api/v1/health`
+- Frontend app: `http://127.0.0.1:8000/`
+
+The same process serves the API and the static frontend.
+
+## 2. Frontend
+
+The frontend is plain HTML/CSS/JavaScript under `frontend/`, served by FastAPI at `http://127.0.0.1:8000/`. No build step or Node is required.
+
+Roles and landing pages:
+
+- `/` — public landing page (report workflow, role guides, FAQ)
+- `/login.html` / `/register.html` — sign in / create a user account
+- `pages/user-dashboard.html` — user: own reports, status, submit a new issue
+- `pages/complaint-create.html` — submit a waste report with photos
+- `pages/complaint-detail.html?id=<id>` — follow one report
+- `pages/facility-manager-dashboard.html` — Facility Manager: department queue, work assignments
+- `pages/facility-manager-complaints.html` — Facility Manager complaint queue with status actions
+- `pages/super-admin-dashboard.html` — Super Admin: operations overview
+- `pages/admin-complaints.html` — review and resolve all reports
+- `pages/admin-users.html` — manage user accounts
+- `pages/admin-facility-managers.html` — manage Facility Manager accounts
+- `pages/admin-departments.html` — responsible teams
+- `pages/admin-categories.html` — waste categories and routing rules
+- `pages/admin-locations.html` — buildings, areas, floors
+- `pages/admin-reports.html` — analytics and CSV export
+- `pages/profile.html` — personal details and password
+
+User registration is open. Facility Manager and Super Admin accounts are provisioned by the Super Admin through `/pages/admin-facility-managers.html` or `scripts/create_admin.py`.
+
+### Default / test credentials
+
+| Role | Email | Password | How to get |
+|------|-------|----------|------------|
+| Super Admin | `admin@campus.edu` | `Campus1234` | `scripts/create_admin.py` |
+| Facility Manager | `fiona.manager@campus.edu` | `ManagerPass123` | Super Admin creates via `/pages/admin-facility-managers.html` |
+| User | `sara@campus.edu` | `UserPass12345` | Self-register via `/register.html` |
+
+## 3. Running tests
+
+Tests require a test database named `smart_campus_test` (the `_test` suffix is enforced by the test fixture). From `backend`:
+
+```bash
+pytest -q
+```
+
+Expected result:
+
+```
+22 passed, 1 warning in ~25s
+```
+
+Tests run against the temporary test database, truncate tables between tests, and exercise auth, submission, assignment, status transitions, routing, analytics, and upload validation.
+
+## 4. API overview
+
+All endpoints are under `/api/v1`.
+
+### Auth
+- `POST /auth/register` — user registration
+- `POST /auth/login` — sign in; sets `scw_access_token` and `scw_csrf_token` cookies
+- `GET /auth/me` — current user
+- `PATCH /auth/me` — update name and/or password (requires current password for password change)
+- `POST /auth/logout`
+
+### Complaints
+- `POST /complaints` — submit a report (multipart: `payload` JSON + optional `files`)
+- `GET /complaints/mine` — user's own complaints
+- `GET /complaints` — Facility Manager/Super Admin complaint queue with filters and pagination
+- `GET /complaints/{id}` — complaint detail, attachments, history
+- `PATCH /complaints/{id}/work-assignment` — Facility Manager records cleaning crew (moves to in_progress)
+- `PATCH /complaints/{id}/status` — Facility Manager/Super Admin change status (under_review → in_progress → resolved; reject)
+- `GET /complaints/{id}/attachments/{attachment_id}` — authorized attachment download
+
+### Configuration
+- `GET /config/buildings`, `/categories`, `/departments`, `/priorities`
+- `GET /config/upload-policy` — attachment limits and accepted types
+
+### Administration
+- `GET/POST/PATCH/DELETE /admin/departments`
+- `GET/POST/PATCH/DELETE /admin/buildings`
+- `GET/POST/PATCH/DELETE /admin/areas`
+- `GET/POST/PATCH/DELETE /admin/floors`
+- `GET/POST/PATCH/DELETE /admin/categories`
+- `GET/POST/PATCH/DELETE /admin/routing-rules`
+- `GET/POST/PATCH /admin/facility-managers` — manage Facility Manager accounts
+- `GET/PATCH/DELETE /admin/users` — manage user accounts
+- `GET /admin/locations` — combined building/area/floor tree
+
+### Dashboards & analytics
+- `GET /dashboard/user` — user dashboard
+- `GET /dashboard/facility-manager` — Facility Manager dashboard
+- `GET /dashboard/super-admin` — Super Admin dashboard
+- `GET /analytics/overview`, `/by-department`, `/by-category`, `/hotspots`
+
+### Reports
+- `GET /reports/complaints.csv` — admin CSV export with filters and date range
+
+## 5. Key design decisions
+
+- **No Docker.** Local PostgreSQL service or manually initialized cluster; `.env` controls connection details.
+- **JWT in HttpOnly cookie**, never stored in browser `localStorage`. CSRF double-submit protects state-changing browser requests.
+- **Cleaning crew identity hidden from reporters** unless the crew is recorded on the complaint via work assignment.
+- **Reference IDs** generated transactionally as `SWR-YYYY-NNNNN` with a row-locked counter table.
+- **Routing precedence:** active category→department rule (lowest priority wins), then category default department, then campus-area department, otherwise admin manual-routing queue.
+- **Status workflow:** Submitted → Under Review → In Progress → Resolved; Submitted/Under Review can be Rejected. Resolved is terminal and requires a resolution note.
+- **Optimistic locking** via `version`; concurrent updates return `409 version_conflict`.
+- **Uploads:** max 3 images, 5 MB each, JPG/PNG/WebP validated by magic byte and extension, stored outside public web root and served only through authorized endpoints.
+
+## 6. Known limitations
+
+- Notifications/email are not implemented.
+- Refresh-token revocation is not implemented; short access tokens reduce the window.
+- Reports are immutable after submission to preserve the audit trail.
+- No separate frontend build process; the UI is served statically by FastAPI.
+
+## 7. Quick commands
+
+```bash
+# backend
+cd backend
+python -m venv .venv
+.venv\Scripts\activate
+alembic upgrade head
+python scripts/seed_data.py
+ADMIN_PASSWORD='Campus1234' python scripts/create_admin.py --full-name "Campus Super Admin" --email admin@campus.edu
+python -m uvicorn app.main:app --reload
+pytest -q
+
+
+pip install -r requirements.txt
+# open
+start http://127.0.0.1:8000/docs   # Windows
+open http://127.0.0.1:8000/docs    # macOS
+```

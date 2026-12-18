@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Create a CampusCycle account to report campus waste issues." />
+  <title>Create account · CampusCycle</title>
+  <link rel="stylesheet" href="/assets/css/variables.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/layout.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+</head>
+<body class="auth-body" data-page="register">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="auth-layout">
+    <aside class="auth-aside">
+      <a class="brand" href="/">
+        <span class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 19H4.8a1.8 1.8 0 0 1-1.55-2.7l1.6-2.8M11 5l1.2-2a1.8 1.8 0 0 1 3.1 0l1.6 2.8M16.7 9H20a1.8 1.8 0 0 1 1.55 2.7L20 14.5" /><path d="m9 17-2 2 2 2M15 7l-2-2-2 2M7 9l-1.5 2.5M17 15l-1.5 2.5" /></svg>
+        </span>
+        <span class="brand-text"><span>CampusCycle</span><small>Waste Reporting &amp; Management</small></span>
+      </a>
+
+      <div>
+        <h2>Your report can be the fix.</h2>
+        <p>Users are the eyes of the campus. Create an account to report overflowing bins, litter, spills, and other waste issues with photos and exact locations.</p>
+        <div class="auth-points">
+          <div class="auth-point">
+            <span class="auth-point-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z" /><circle cx="12" cy="13" r="3" /></svg>
+            </span>
+            <div><strong>Snap and send</strong><span>Add up to three photos to show exactly what needs attention.</span></div>
+          </div>
+          <div class="auth-point">
+            <span class="auth-point-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
+            </span>
+            <div><strong>Pinpoint the place</strong><span>Building, area, floor, room, and a landmark if helpful.</span></div>
+          </div>
+          <div class="auth-point">
+            <span class="auth-point-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+            </span>
+            <div><strong>Follow the fix</strong><span>Watch the status change and read the resolution note.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="auth-aside-footer">User accounts are created instantly.</p>
+    </aside>
+
+    <main class="auth-main" id="main">
+      <div class="auth-card">
+        <a class="brand auth-brand-mobile" href="/">
+          <span class="brand-mark">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 19H4.8a1.8 1.8 0 0 1-1.55-2.7l1.6-2.8M11 5l1.2-2a1.8 1.8 0 0 1 3.1 0l1.6 2.8M16.7 9H20a1.8 1.8 0 0 1 1.55 2.7L20 14.5" /><path d="m9 17-2 2 2 2M15 7l-2-2-2 2M7 9l-1.5 2.5M17 15l-1.5 2.5" /></svg>
+          </span>
+          <span class="brand-text"><span>CampusCycle</span><small>Waste Reporting &amp; Management</small></span>
+        </a>
+
+        <div class="auth-heading">
+          <h1>Create your account</h1>
+          <p>For campus members reporting waste on campus.</p>
+        </div>
+
+        <div id="form-alert" class="alert alert-info hidden" role="status"></div>
+
+        <form id="register-form" class="auth-form" novalidate>
+          <div class="field">
+            <label for="full_name">Full name</label>
+            <input class="input" id="full_name" name="full_name" type="text" placeholder="Your full name" autocomplete="name" minlength="2" maxlength="120" required />
+            <div class="field-error" data-error-for="full_name"></div>
+          </div>
+
+          <div class="field">
+            <label for="email">Email address</label>
+            <input class="input" id="email" name="email" type="email" placeholder="you@campus.edu" autocomplete="email" maxlength="320" required />
+            <div class="field-error" data-error-for="email"></div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="password-field">
+              <input class="input" id="password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" maxlength="128" required />
+              <button type="button" class="password-toggle" data-password-toggle="password" aria-label="Show password">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+              </button>
+            </div>
+            <div class="field-error" data-error-for="password"></div>
+            <div class="password-checks" id="password-checks"></div>
+          </div>
+
+          <div class="field">
+            <label for="confirm_password">Confirm password</label>
+            <div class="password-field">
+              <input class="input" id="confirm_password" name="confirm_password" type="password" placeholder="Repeat your password" autocomplete="new-password" maxlength="128" required />
+              <button type="button" class="password-toggle" data-password-toggle="confirm_password" aria-label="Show password">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+              </button>
+            </div>
+            <div class="field-error" data-error-for="confirm_password"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="register-submit">Create account</button>
+        </form>
+
+        <p class="auth-switch">Already have an account? <a href="/login.html" data-next-link>Sign in</a></p>
+
+        <div class="auth-note">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>
+          <span>User accounts can submit reports. Facility Manager and Super Admin accounts are provisioned by campus administration.</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/assets/js/auth-pages.js"></script>
+</body>
+</html>

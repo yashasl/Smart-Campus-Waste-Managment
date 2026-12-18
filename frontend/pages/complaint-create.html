@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Report a campus waste issue with photos and an exact location." />
+  <title>Report waste · CampusCycle</title>
+  <link rel="stylesheet" href="/assets/css/variables.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/layout.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+</head>
+<body class="app-page" data-page="complaint-create">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar-root" aria-label="Main navigation"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar-root"></header>
+      <main class="page-content" id="main">
+        <div class="alert alert-info mb-6">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>
+          <div><strong>This report goes to campus operations.</strong>Clear details and a photo help the right team resolve the issue faster.</div>
+        </div>
+
+        <div class="form-layout" id="form-layout">
+          <form class="card form-card" id="complaint-form" novalidate>
+            <div class="card-body">
+              <div id="form-alert" class="alert hidden" role="alert"></div>
+
+              <section class="form-section">
+                <h3 class="form-section-title"><span class="step-chip">1</span> What did you see?</h3>
+                <div class="field">
+                  <label for="title">Report title <span class="required">*</span></label>
+                  <input class="input" id="title" name="title" type="text" placeholder="e.g. Overflowing bin near the library entrance" minlength="5" maxlength="160" required />
+                  <div class="field-error" data-error-for="title"></div>
+                  <div class="field-hint">Keep it short and specific.</div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="field">
+                    <label for="category_id">Waste category <span class="required">*</span></label>
+                    <select class="select" id="category_id" name="category_id" required>
+                      <option value="">Loading categories…</option>
+                    </select>
+                    <div class="field-error" data-error-for="category_id"></div>
+                  </div>
+                  <div class="field">
+                    <label for="priority">Urgency <span class="required">*</span></label>
+                    <select class="select" id="priority" name="priority" required>
+                      <option value="">Loading priorities…</option>
+                    </select>
+                    <div class="field-error" data-error-for="priority"></div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="description">Description <span class="required">*</span></label>
+                  <textarea class="textarea" id="description" name="description" placeholder="What is the issue, how bad is it, and is anything nearby affected?" minlength="10" maxlength="5000" rows="5" required></textarea>
+                  <div class="field-error" data-error-for="description"></div>
+                  <div class="field-hint">At least 10 characters. Mention spills, smells, hazards, or access details if relevant.</div>
+                </div>
+              </section>
+
+              <section class="form-section">
+                <h3 class="form-section-title"><span class="step-chip">2</span> Where is it?</h3>
+                <div class="form-grid-2">
+                  <div class="field">
+                    <label for="building_id">Building <span class="required">*</span></label>
+                    <select class="select" id="building_id" name="building_id" required>
+                      <option value="">Loading buildings…</option>
+                    </select>
+                    <div class="field-error" data-error-for="building_id"></div>
+                  </div>
+                  <div class="field">
+                    <label for="room_area">Room or exact spot <span class="required">*</span></label>
+                    <input class="input" id="room_area" name="room_area" type="text" placeholder="e.g. Room 204, corridor by the stairs" maxlength="160" required />
+                    <div class="field-error" data-error-for="room_area"></div>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="field">
+                    <label for="area-select">Area</label>
+                    <select class="select" id="area-select" name="campus_area_id" disabled>
+                      <option value="">Select a building first</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="floor-select">Floor</label>
+                    <select class="select" id="floor-select" name="floor_id" disabled>
+                      <option value="">Select a building first</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field hidden" id="custom-location-group">
+                  <label for="custom_location">Describe the custom location <span class="required">*</span></label>
+                  <input class="input" id="custom_location" name="custom_location" type="text" placeholder="e.g. Outdoor bin beside the east gate" maxlength="200" />
+                  <div class="field-error" data-error-for="custom_location"></div>
+                  <div class="field-hint">This building uses free-text locations instead of fixed areas and floors.</div>
+                </div>
+
+                <div class="field">
+                  <label for="nearby_landmark">Nearby landmark (optional)</label>
+                  <input class="input" id="nearby_landmark" name="nearby_landmark" type="text" placeholder="e.g. Opposite the main reception desk" maxlength="200" />
+                </div>
+              </section>
+
+              <section class="form-section">
+                <h3 class="form-section-title"><span class="step-chip">3</span> Add photos (optional)</h3>
+                <input class="sr-only" id="photo-input" type="file" accept=".jpg,.jpeg,.png,.webp" multiple />
+                <button type="button" class="dropzone" id="photo-dropzone">
+                  <span class="icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2" /><path d="M12 12v9M8 17l4-4 4 4" /></svg>
+                  </span>
+                  <strong>Drag photos here, or click to browse</strong>
+                  <span id="upload-policy-note">Up to 3 photos, 5 MB each (JPG, PNG, or WebP).</span>
+                </button>
+                <div class="row-between">
+                  <span class="field-hint">Photos are only visible to responsible teams and administrators.</span>
+                  <span class="field-hint" id="photo-counter">0 of 3 selected</span>
+                </div>
+                <div class="preview-grid" id="photo-previews"></div>
+                <div class="upload-progress hidden" id="upload-progress">
+                  <div class="progress-text">
+                    <span id="upload-progress-text">Uploading…</span>
+                    <span>Do not close this page</span>
+                  </div>
+                  <div class="progress"><div class="progress-fill" id="upload-progress-fill"></div></div>
+                </div>
+              </section>
+
+              <div class="form-actions">
+                <a class="btn btn-ghost" href="/pages/user-dashboard.html">Cancel</a>
+                <button type="submit" class="btn btn-primary btn-lg" id="submit-complaint" disabled>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></svg>
+                  <span>Submit report</span>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <aside class="guidance-card">
+            <section class="card">
+              <div class="card-header">
+                <div><h3>What happens next?</h3><p>Your report enters a tracked workflow.</p></div>
+              </div>
+              <div class="card-body">
+                <div class="guidance-list">
+                  <div class="guidance-item">
+                    <span class="icon">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3" /><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="3" /></svg>
+                    </span>
+                    <div><strong>Automatic routing</strong>The right department is selected using category and location rules.</div>
+                  </div>
+                  <div class="guidance-item">
+                    <span class="icon">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" /></svg>
+                    </span>
+                    <div><strong>Work assignment</strong>The Facility Manager records the assigned cleaning crew or team.</div>
+                  </div>
+                  <div class="guidance-item">
+                    <span class="icon">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m22 4-10 10-3-3" /></svg>
+                    </span>
+                    <div><strong>Resolution</strong>The report closes with a note describing what was done.</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div><h3>A good report</h3><p>Small details make a big difference.</p></div>
+              </div>
+              <div class="card-body">
+                <div class="guidance-list">
+                  <div class="guidance-item">
+                    <span class="icon">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
+                    </span>
+                    <div><strong>Be precise</strong>Use the room, floor, or landmark so staff do not have to search.</div>
+                  </div>
+                  <div class="guidance-item">
+                    <span class="icon">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z" /><circle cx="12" cy="13" r="3" /></svg>
+                    </span>
+                    <div><strong>Show the issue</strong>A clear photo from a safe distance helps teams bring the right supplies.</div>
+                  </div>
+                  <div class="guidance-item">
+                    <span class="icon">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.7 3.86a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4M12 17h.01" /></svg>
+                    </span>
+                    <div><strong>Flag hazards</strong>Mention broken glass, spills, or blocked walkways so urgent cases are prioritised.</div>
+                  </div>
+                </div>
+                <div class="alert alert-info mt-4">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /><path d="m9 12 2 2 4-4" /></svg>
+                  <div>Never put yourself at risk for a photo. Report from a safe position.</div>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <section class="success-panel card hidden" id="success-panel">
+          <div class="card-body">
+            <div class="success-icon">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5" /></svg>
+            </div>
+            <h2>Report received</h2>
+            <p id="success-message">Your report has been submitted for review.</p>
+            <div class="reference-box">
+              <span>Your report reference</span>
+              <strong id="success-reference">SWR-0000-00000</strong>
+            </div>
+            <p class="small muted mb-4">Save this reference. You can also find it on your dashboard at any time.</p>
+            <div class="success-actions">
+              <a class="btn btn-primary" id="success-detail-link" href="/pages/user-dashboard.html">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                <span>View complaint</span>
+              </a>
+              <button type="button" class="btn btn-secondary" id="copy-reference">Copy reference</button>
+              <a class="btn btn-ghost" href="/pages/complaint-create.html">Report another issue</a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/assets/js/complaints.js"></script>
+</body>
+</html>

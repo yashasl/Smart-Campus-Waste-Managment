@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Manage campus buildings, areas, floors, and custom locations." />
+  <title>Campus locations · CampusCycle</title>
+  <link rel="stylesheet" href="/assets/css/variables.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/layout.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+</head>
+<body class="app-page" data-page="admin-locations">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar-root" aria-label="Main navigation"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar-root"></header>
+      <main class="page-content" id="main">
+        <div class="alert alert-info mb-6">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></svg>
+          <div><strong>Locations make routing reliable.</strong>Assign an owning department to areas so complaints can fall back to it. Custom buildings ask reporters to describe the spot in their own words.</div>
+        </div>
+
+        <div id="locations-root">
+          <div class="stack">
+            <div class="skeleton" style="height:74px;border-radius:12px"></div>
+            <div class="skeleton" style="height:74px;border-radius:12px"></div>
+            <div class="skeleton" style="height:74px;border-radius:12px"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/assets/js/admin.js"></script>
+</body>
+</html>

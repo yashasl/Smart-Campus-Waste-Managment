@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="CampusCycle Super Admin dashboard: monitor complaints, workload, hotspots, and resolution performance." />
+  <title>Super Admin dashboard · CampusCycle</title>
+  <link rel="stylesheet" href="/assets/css/variables.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/layout.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+</head>
+<body class="app-page" data-page="super-admin-dashboard">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar-root" aria-label="Main navigation"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar-root"></header>
+      <main class="page-content" id="main">
+        <div class="welcome-strip" id="welcome-root">
+          <div>
+            <h2>Super Admin dashboard</h2>
+            <p>Loading campus waste operations…</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="stats-root" aria-label="Operations statistics">
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+
+        <div class="summary-chips" id="status-chips"></div>
+
+        <div class="dashboard-grid">
+          <section class="card table-card">
+            <div class="card-header">
+              <div><h3>Recent complaints</h3><p>The latest reports submitted across campus.</p></div>
+              <a class="btn btn-secondary btn-sm" href="/pages/admin-complaints.html">View all</a>
+            </div>
+            <div id="recent-root">
+              <div class="stack" style="padding:18px">
+                <div class="skeleton" style="height:40px"></div>
+                <div class="skeleton" style="height:40px"></div>
+                <div class="skeleton" style="height:40px"></div>
+              </div>
+            </div>
+          </section>
+
+          <div class="dashboard-stack">
+            <section class="card">
+              <div class="card-header">
+                <div><h3>Department workload</h3><p>Open complaints by responsible team.</p></div>
+              </div>
+              <div class="card-body" id="workload-root">
+                <div class="skeleton" style="height:160px"></div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <div><h3>Quick actions</h3><p>Jump into the work that matters.</p></div>
+              </div>
+              <div class="card-body">
+                <div class="quick-actions">
+                  <a class="quick-action" href="/pages/admin-complaints.html?status=submitted">
+                    <span class="icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3" /><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="3" /></svg>
+                    </span>
+                    New reports
+                    <span>Awaiting review</span>
+                  </a>
+                  <a class="quick-action" href="/pages/admin-facility-managers.html">
+                    <span class="icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                    </span>
+                    Manage facility managers
+                    <span>Accounts and departments</span>
+                  </a>
+                  <a class="quick-action" href="/pages/admin-users.html">
+                    <span class="icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                    </span>
+                    Manage users
+                    <span>Campus reporter accounts</span>
+                  </a>
+                  <a class="quick-action" href="/pages/admin-reports.html">
+                    <span class="icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18" /><path d="M8 17V9M13 17V5M18 17v-5" /></svg>
+                    </span>
+                    Reports
+                    <span>Trends and CSV export</span>
+                  </a>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="report-grid mt-4">
+          <section class="card">
+            <div class="card-header">
+              <div><h3>Reports by category</h3><p>Distribution of all submitted waste categories.</p></div>
+            </div>
+            <div class="card-body" id="category-root">
+              <div class="skeleton" style="height:170px"></div>
+            </div>
+          </section>
+          <section class="card">
+            <div class="card-header">
+              <div><h3>Hotspot preview</h3><p>Locations with the most reported issues.</p></div>
+              <a class="btn btn-ghost btn-sm" href="/pages/admin-reports.html">Full report</a>
+            </div>
+            <div class="card-body" id="hotspot-root">
+              <div class="skeleton" style="height:170px"></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/assets/js/dashboards.js"></script>
+</body>
+</html>

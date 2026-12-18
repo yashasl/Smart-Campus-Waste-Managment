@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Review department complaints, record work assignments, and resolve campus waste reports." />
+  <title>Complaints · CampusCycle</title>
+  <link rel="stylesheet" href="/assets/css/variables.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/layout.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+</head>
+<body class="app-page" data-page="facility-manager-complaints">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar-root" aria-label="Main navigation"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar-root"></header>
+      <main class="page-content" id="main">
+        <div id="summary-root" class="summary-chips" aria-label="Complaint counts"></div>
+
+        <form class="filter-bar" id="complaints-filters">
+          <div class="field search-field">
+            <label for="filter-search">Search</label>
+            <span class="search-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+            </span>
+            <input class="input" id="filter-search" name="search" type="search" placeholder="Reference, title, room, landmark" maxlength="200" />
+          </div>
+          <div class="field">
+            <label for="filter-status">Status</label>
+            <select class="select" id="filter-status" name="status"></select>
+          </div>
+          <div class="field">
+            <label for="filter-priority">Priority</label>
+            <select class="select" id="filter-priority" name="priority"></select>
+          </div>
+          <div class="field">
+            <label for="filter-category">Category</label>
+            <select class="select" id="filter-category" name="category_id">
+              <option value="">All categories</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-building">Building</label>
+            <select class="select" id="filter-building" name="building_id">
+              <option value="">All buildings</option>
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="clear-filters">Clear</button>
+          </div>
+        </form>
+
+        <section class="card table-card">
+          <div id="complaints-root">
+            <div class="stack" style="padding:18px">
+              <div class="skeleton" style="height:44px"></div>
+              <div class="skeleton" style="height:44px"></div>
+              <div class="skeleton" style="height:44px"></div>
+              <div class="skeleton" style="height:44px"></div>
+            </div>
+          </div>
+          <div class="pagination" id="complaints-pagination"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/assets/js/dashboards.js"></script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="CampusCycle is a smart campus waste reporting and management system: report, route, resolve, and learn." />
+  <meta name="scw-api-base" content="/api/v1" />
+  <title>CampusCycle · Smart Campus Waste Reporting</title>
+  <link rel="stylesheet" href="/assets/css/variables.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/layout.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+</head>
+<body class="public-body" data-page="home">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="public-header">
+    <div class="container public-header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 19H4.8a1.8 1.8 0 0 1-1.55-2.7l1.6-2.8M11 5l1.2-2a1.8 1.8 0 0 1 3.1 0l1.6 2.8M16.7 9H20a1.8 1.8 0 0 1 1.55 2.7L20 14.5" />
+            <path d="m9 17-2 2 2 2M15 7l-2-2-2 2M7 9l-1.5 2.5M17 15l-1.5 2.5" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span>CampusCycle</span>
+          <small>Waste Reporting &amp; Management</small>
+        </span>
+      </a>
+
+      <nav class="public-nav" id="public-nav" aria-label="Main navigation">
+        <a href="#features">Why it works</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#roles">For teams</a>
+        <a href="#faq">FAQ</a>
+        <a href="/login.html">Sign in</a>
+        <a class="btn btn-primary btn-sm" data-auth-cta href="/register.html">Create account</a>
+      </nav>
+
+      <button class="mobile-nav-toggle" type="button" data-public-nav-toggle aria-expanded="false" aria-controls="public-nav" aria-label="Toggle navigation">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="dot"></span> Report · Route · Resolve · Learn</span>
+          <h1>A cleaner campus starts with <em>one report.</em></h1>
+          <p class="hero-lead">
+            Campus members report waste issues with a photo and an exact location. The system routes each report to the responsible department, and the Facility Manager assigns cleaning teams and closes the loop with verified resolution notes.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="/register.html">
+              Report a waste issue
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+            <a class="btn btn-secondary btn-lg" href="/login.html">Sign in</a>
+          </div>
+          <p class="hero-note">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /><path d="m9 12 2 2 4-4" /></svg>
+            <span><strong>Tracked end to end.</strong> Every routing, assignment, and resolution is recorded.</span>
+          </p>
+        </div>
+
+        <div class="hero-visual" aria-label="Illustration of the complaint workflow">
+          <div class="flow-card">
+            <div class="flow-card-head">
+              <div class="flow-card-title">
+                <span class="brand-mark">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" /><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" /></svg>
+                </span>
+                <span>How a report moves</span>
+              </div>
+              <span class="badge status-in_progress"><span class="dot"></span>Live workflow</span>
+            </div>
+
+            <div class="flow-steps">
+              <div class="flow-step">
+                <span class="flow-step-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z" /><circle cx="12" cy="13" r="3" /></svg>
+                </span>
+                <div><strong>Report with evidence</strong><span>Photo, category, building, and exact spot.</span></div>
+                <span class="badge status-submitted">Submitted</span>
+              </div>
+              <div class="flow-step">
+                <span class="flow-step-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3" /><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="3" /></svg>
+                </span>
+                <div><strong>Automatic routing</strong><span>Sent to the right department by category rule.</span></div>
+                <span class="badge status-under_review">Under review</span>
+              </div>
+              <div class="flow-step">
+                <span class="flow-step-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
+                </span>
+                <div><strong>Work assignment</strong><span>The Facility Manager records the cleaning team.</span></div>
+                <span class="badge status-in_progress">In progress</span>
+              </div>
+              <div class="flow-step">
+                <span class="flow-step-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m22 4-10 10-3-3" /></svg>
+                </span>
+                <div><strong>Verified resolution</strong><span>Resolution note closes the report and feeds insights.</span></div>
+                <span class="badge status-resolved">Resolved</span>
+              </div>
+            </div>
+
+            <div class="flow-card-foot">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /><path d="m9 12 2 2 4-4" /></svg>
+              <span>Every step is logged for accountability.</span>
+            </div>
+          </div>
+
+          <div class="hero-float">
+            <span class="mini-avatar">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5" /></svg>
+            </span>
+            <div>Photo + location attached<span>Ready for the operations team</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="trust-strip">
+      <div class="container trust-strip-inner">
+        <div class="trust-item">
+          <span class="icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z" /><circle cx="12" cy="13" r="3" /></svg></span>
+          Photo evidence
+        </div>
+        <div class="trust-item">
+          <span class="icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3" /><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="3" /></svg></span>
+          Department routing
+        </div>
+        <div class="trust-item">
+          <span class="icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg></span>
+          Live status
+        </div>
+        <div class="trust-item">
+          <span class="icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18" /><path d="M8 17V9M13 17V5M18 17v-5" /></svg></span>
+          Campus insights
+        </div>
+      </div>
+    </div>
+
+    <section class="landing-section" id="features">
+      <div class="container">
+        <div class="landing-section-head">
+          <span class="eyebrow"><span class="dot"></span>Built for real operations</span>
+          <h2>Less chasing. More cleaning.</h2>
+          <p>Every screen is designed around the people who report, route, and resolve campus waste issues. No spreadsheets, no lost messages, no guesswork.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z" /><circle cx="12" cy="13" r="3" /></svg></span>
+            <h3>Report in under a minute</h3>
+            <p>Choose a category, pinpoint the location, add up to three photos, and submit. Built for a phone on the move.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3" /><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="3" /></svg></span>
+            <h3>Smart department routing</h3>
+            <p>Category rules, default departments, and campus area ownership combine into a documented routing precedence.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg></span>
+            <h3>Transparent status</h3>
+            <p>Users follow their report from submitted to resolved, with a visible activity timeline and resolution note.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg></span>
+            <h3>Facility Manager workflow</h3>
+            <p>The Facility Manager reviews department reports, records the assigned cleaning crew or team, and closes jobs with a required resolution note.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></svg></span>
+            <h3>Operations overview</h3>
+            <p>See open workload by department, high-priority items, routing gaps, and the latest submissions in one place.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18" /><path d="M8 17V9M13 17V5M18 17v-5" /></svg></span>
+            <h3>Measure and improve</h3>
+            <p>Spot recurring hotspots, compare category trends, measure resolution time, and export filtered records.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" id="workflow">
+      <div class="container">
+        <div class="landing-section-head">
+          <span class="eyebrow"><span class="dot"></span>The loop</span>
+          <h2>Report, route, resolve, learn.</h2>
+          <p>A clean handover at every stage keeps reports moving and makes the data trustworthy.</p>
+        </div>
+        <div class="workflow">
+          <article class="workflow-step">
+            <h3>Report</h3>
+            <p>Users submit a titled issue with category, priority, building, area, floor, room, photos, and landmarks.</p>
+          </article>
+          <article class="workflow-step">
+            <h3>Route</h3>
+            <p>Rules resolve the responsible department automatically. Unmatched reports wait in a clear manual routing queue.</p>
+          </article>
+          <article class="workflow-step">
+            <h3>Resolve</h3>
+            <p>The Facility Manager records the assigned cleaning crew or team. Once the work is complete, the report closes with a resolution note and timestamp.</p>
+          </article>
+          <article class="workflow-step">
+            <h3>Learn</h3>
+            <p>Analytics reveal hotspots, category distribution, department workload, and average resolution time.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" id="roles">
+      <div class="container">
+        <div class="landing-section-head">
+          <span class="eyebrow"><span class="dot"></span>One system, three roles</span>
+          <h2>Purpose-built views for each team.</h2>
+        </div>
+        <div class="role-band">
+          <article class="role-card">
+            <h3>Users</h3>
+            <p>Spot it, snap it, send it. Then watch the cleanup happen.</p>
+            <ul>
+              <li>Report waste with photos and precise location</li>
+              <li>Track status and read resolution notes</li>
+              <li>See your personal reporting history</li>
+            </ul>
+          </article>
+          <article class="role-card role-card-admin">
+            <h3>Super Admin</h3>
+            <p>Run the full platform with configuration, account management, and analytics control.</p>
+            <ul>
+              <li>Configure departments, categories, and routing rules</li>
+              <li>Manage users and facility manager accounts</li>
+              <li>Export filtered complaint records as CSV</li>
+            </ul>
+          </article>
+          <article class="role-card">
+            <h3>Facility Manager</h3>
+            <p>A focused queue that shows exactly what needs attention.</p>
+            <ul>
+              <li>See only reports in your department</li>
+              <li>Record the assigned cleaning crew or team</li>
+              <li>Close with a verified resolution note</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h2>Spotted something that needs attention?</h2>
+            <p>Create an account and send your first report in under a minute. Facility manager and administrator accounts are created by the campus Super Admin.</p>
+          </div>
+          <div class="row wrap">
+            <a class="btn btn-primary" href="/register.html">Create account</a>
+            <a class="btn btn-secondary" href="/login.html">Sign in</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" id="faq">
+      <div class="container">
+        <div class="landing-section-head">
+          <span class="eyebrow"><span class="dot"></span>Questions</span>
+          <h2>Good to know.</h2>
+        </div>
+        <div class="landing-faq">
+          <details class="faq-item">
+            <summary>Who can submit a waste report?</summary>
+            <p>Users create their own accounts from the public registration page. Facility Managers and the Super Admin receive accounts provisioned by campus administration.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What happens after I submit a report?</summary>
+            <p>The system routes it to a responsible department using category rules, then a category default, then the campus area's owning department. If none match, it enters the admin manual routing queue.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do I know the issue was fixed?</summary>
+            <p>Your report timeline shows every status change. When the work assigned by the Facility Manager finishes, the report closes with a resolution note and the time work finished.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I edit a report after submitting it?</summary>
+            <p>Reports are immutable to keep the audit trail reliable. If new information matters, contact the campus administration and reference the report number shown on your dashboard.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="public-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand" href="/">
+            <span class="brand-mark">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" /><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" /></svg>
+            </span>
+            <span class="brand-text"><span>CampusCycle</span><small>Waste Reporting &amp; Management</small></span>
+          </a>
+          <p class="small muted mt-4" style="max-width:32ch">A smarter loop for campus waste: report, route, resolve, and learn.</p>
+        </div>
+        <div class="footer-col">
+          <h4>System</h4>
+          <ul>
+            <li><a href="#features">Why it works</a></li>
+            <li><a href="#workflow">Workflow</a></li>
+            <li><a href="#roles">For teams</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Access</h4>
+          <ul>
+            <li><a href="/register.html">Create account</a></li>
+            <li><a href="/login.html">Sign in</a></li>
+            <li><a href="/docs">API documentation</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Questions</h4>
+          <ul>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#roles">Account types</a></li>
+            <li><a href="#workflow">Routing logic</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> CampusCycle. Smart Campus Waste Management.</span>
+        <span>Built for a cleaner campus.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/assets/js/public.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Campus waste analytics, hotspot trends, and CSV exports." />
+  <title>Reports &amp; analytics · CampusCycle</title>
+  <link rel="stylesheet" href="/assets/css/variables.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/layout.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+</head>
+<body class="app-page" data-page="admin-reports">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar-root" aria-label="Main navigation"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar-root"></header>
+      <main class="page-content" id="main">
+        <form class="filter-bar" id="report-filters">
+          <div class="field">
+            <label for="filter-date-from">From date</label>
+            <input class="input" id="filter-date-from" name="date_from" type="date" />
+          </div>
+          <div class="field">
+            <label for="filter-date-to">To date</label>
+            <input class="input" id="filter-date-to" name="date_to" type="date" />
+          </div>
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Apply range</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="clear-filters">Clear</button>
+          </div>
+          <span class="small muted" id="report-updated" style="margin-left:auto;align-self:center"></span>
+        </form>
+
+        <div class="kpi-grid" id="report-stats" aria-label="Report statistics">
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+
+        <div id="report-status-chips" class="summary-chips" aria-label="Complaint counts by status"></div>
+
+        <div class="report-grid">
+          <section class="card">
+            <div class="card-header">
+              <div><h3>Open workload by department</h3><p>Unresolved complaints assigned to each responsible team.</p></div>
+            </div>
+            <div class="card-body" id="department-chart">
+              <div class="skeleton" style="height:180px"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div><h3>Resolution performance</h3><p>Closure rate and average resolution time.</p></div>
+            </div>
+            <div class="card-body" id="performance-root">
+              <div class="skeleton" style="height:180px"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div><h3>Reports by category</h3><p>Total submissions for each active waste category.</p></div>
+            </div>
+            <div class="card-body" id="category-chart">
+              <div class="skeleton" style="height:180px"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div><h3>Hotspot locations</h3><p>Buildings and rooms with repeated reports.</p></div>
+            </div>
+            <div class="card-body" id="hotspot-list">
+              <div class="skeleton" style="height:180px"></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/assets/js/reports.js"></script>
+</body>
+</html>
