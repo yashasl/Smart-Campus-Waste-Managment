@@ -6,12 +6,12 @@ CampusCycle helps a campus close the waste-management loop:
 
 Users report overflowing bins, spills, and litter with a photo and exact location. Reports route automatically to the responsible department, Facility Managers record the cleaning crew and resolve jobs with resolution notes, and the Super Admin tracks workloads, hotspots, and resolution trends across the campus.
 
-This repository contains a complete local (non-Docker) setup:
+This repository can run either locally or with Docker Compose:
 - **Backend:** FastAPI + SQLAlchemy + PostgreSQL + Alembic + pytest
 - **Frontend:** vanilla HTML/CSS/JavaScript served by the same FastAPI app
 - **Auth:** short-lived JWT in an `HttpOnly` cookie + double-submit CSRF (`scw_access_token`, `scw_csrf_token`) on `X-CSRF-Token`
 
-> **No Docker.** The original plan used Docker Compose, but the project was switched to a simple local PostgreSQL setup per requirements.
+> **Two ways to run it.** Follow the local PostgreSQL setup below, or jump to [Running with Docker](#running-with-docker) for a one-command setup.
 
 ## Project layout
 
@@ -37,7 +37,7 @@ Smart-Campus-Waste-Managment/
 ## Prerequisites
 
 - Python **3.14+** with `venv`
-- **PostgreSQL** installed locally (not Docker)
+- **PostgreSQL** installed locally (or Docker, see [Running with Docker](#running-with-docker))
   - macOS/Homebrew: `brew install postgresql@18`, then `brew services start postgresql@18`
   - Windows: PostgreSQL installer from https://www.postgresql.org/
 - A database role and database for the app
@@ -223,9 +223,30 @@ All endpoints are under `/api/v1`.
 ### Reports
 - `GET /reports/complaints.csv` — admin CSV export with filters and date range
 
+## Running with Docker
+
+`docker-compose.yml` starts PostgreSQL 18 and the app together. On startup the
+container runs `alembic upgrade head`, seeds reference data, and creates a
+Super Admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+
+```bash
+docker compose up --build
+```
+
+Then open http://localhost:8000. Optional overrides (shell env or a `.env` next to `docker-compose.yml`):
+
+| Variable | Default |
+| --- | --- |
+| `APP_PORT` | `8000` |
+| `POSTGRES_PASSWORD` | `smartcampus` |
+| `SECRET_KEY` | dev-only value; **set your own for anything shared** |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@campus.edu` / `Campus1234` |
+
+Data and uploads persist in the `pgdata` and `uploads` volumes; `docker compose down -v` wipes them.
+
 ## 5. Key design decisions
 
-- **No Docker.** Local PostgreSQL service or manually initialized cluster; `.env` controls connection details.
+- **Local or Docker.** Local PostgreSQL with `.env` controlling connection details, or `docker compose` for a self-contained stack.
 - **JWT in HttpOnly cookie**, never stored in browser `localStorage`. CSRF double-submit protects state-changing browser requests.
 - **Cleaning crew identity hidden from reporters** unless the crew is recorded on the complaint via work assignment.
 - **Reference IDs** generated transactionally as `SWR-YYYY-NNNNN` with a row-locked counter table.
