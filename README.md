@@ -25,7 +25,7 @@ Smart-Campus-Waste-Managment/
 ├── frontend/               # vanilla UI served by FastAPI StaticFiles
 │   ├── index.html          # public landing page
 │   ├── login.html, register.html
-│   └── pages/              # user, facility-manager, super-admin views
+│   ├── pages/              # user, facility-manager, super-admin views
 │   └── assets/css, assets/js
 ├── uploads/                # runtime attachment storage (not publicly mounted)
 ├── .env                    # local dev config (gitignored)
@@ -89,7 +89,7 @@ Important `.env` keys:
 | `MAX_UPLOAD_MB` | max attachment size (default `5`) |
 | `MAX_ATTACHMENTS` | max photos per report (default `3`) |
 
-The included `.env` is gitignored and points at a local PostgreSQL instance. `.env.example` documents the defaults.
+Your local `.env` is gitignored and should point at your local PostgreSQL instance. `.env.example` documents the defaults.
 
 ### Migrate the schema
 
