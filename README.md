@@ -248,15 +248,30 @@ All endpoints are under `/api/v1`.
 cd backend
 python -m venv .venv
 .venv\Scripts\activate
+pip install -r requirements.txt
 alembic upgrade head
 python scripts/seed_data.py
 ADMIN_PASSWORD='Campus1234' python scripts/create_admin.py --full-name "Campus Super Admin" --email admin@campus.edu
 python -m uvicorn app.main:app --reload
 pytest -q
 
-
-pip install -r requirements.txt
 # open
 start http://127.0.0.1:8000/docs   # Windows
 open http://127.0.0.1:8000/docs    # macOS
 ```
+
+## 8. Contributing
+
+Contributions, bug reports, and documentation improvements are welcome.
+
+1. Fork the repository and create a feature branch.
+2. Make your changes, keeping them focused and consistent with the existing code style.
+3. Run the test suite (`pytest -q` from `backend`) before opening a pull request.
+4. Describe your change clearly in the pull request.
+
+## 9. Contributors
+
+Thanks to everyone who has contributed to this project.
+
+- Project maintained by [yashasl](https://github.com/yashasl)
+- README and documentation improvements by [sahithi0422](https://github.com/sahithi0422)
