@@ -11,7 +11,22 @@ This repository contains a complete local (non-Docker) setup:
 - **Frontend:** vanilla HTML/CSS/JavaScript served by the same FastAPI app
 - **Auth:** short-lived JWT in an `HttpOnly` cookie + double-submit CSRF (`scw_access_token`, `scw_csrf_token`) on `X-CSRF-Token`
 
-> **No Docker.** The original plan used Docker Compose, but the project was switched to a simple local PostgreSQL setup per requirements.
+> **Local-first.** The primary setup uses a local PostgreSQL instance (no Docker). A Docker Compose option is included for convenience — see [RUN_COMMANDS.md](RUN_COMMANDS.md).
+
+## Contents
+
+- [Project layout](#project-layout)
+- [Prerequisites](#prerequisites)
+- [Backend setup](#1-backend-setup)
+- [Frontend](#2-frontend)
+- [Running tests](#3-running-tests)
+- [API overview](#4-api-overview)
+- [Key design decisions](#5-key-design-decisions)
+- [Known limitations](#6-known-limitations)
+- [Troubleshooting](#7-troubleshooting)
+- [Quick commands](#8-quick-commands)
+- [Contributing](#9-contributing)
+- [Contributors](#10-contributors)
 
 ## Project layout
 
@@ -241,26 +256,42 @@ All endpoints are under `/api/v1`.
 - Reports are immutable after submission to preserve the audit trail.
 - No separate frontend build process; the UI is served statically by FastAPI.
 
-## 7. Quick commands
+## 7. Troubleshooting
+
+- **`connection refused` / `could not connect to server`** — PostgreSQL is not running or `DATABASE_URL` points at the wrong port. Start the service and confirm with `pg_isready`.
+- **`401 Unauthorized` after login** — the access token expired; sign in again. State-changing requests also need an `X-CSRF-Token` header matching the `scw_csrf_token` cookie.
+- **`invalid csrf token`** — reload the page so the frontend re-reads the CSRF cookie, then retry.
+- **`409 version_conflict`** — someone else changed the same report; refresh and re-apply your update.
+- **`relation "..." does not exist`** — migrations were not applied; run `alembic upgrade head` from `backend/`.
+- **`pytest` fails looking for `smart_campus_test`** — create the test database (`CREATE DATABASE smart_campus_test OWNER smartcampus;`) or fix `TEST_DATABASE_URL`.
+- **Upload rejected** — only JPG/PNG/WebP up to 5 MB, max 3 files per report (see `MAX_UPLOAD_MB`, `MAX_ATTACHMENTS`).
+
+## 8. Quick commands
 
 ```bash
-# backend
-cd backend
+# from the repository root
 python -m venv .venv
-.venv\Scripts\activate
+.venv\Scripts\activate            # Windows PowerShell
+# source .venv/bin/activate       # macOS/Linux
 pip install -r requirements.txt
+
+cd backend
 alembic upgrade head
 python scripts/seed_data.py
 ADMIN_PASSWORD='Campus1234' python scripts/create_admin.py --full-name "Campus Super Admin" --email admin@campus.edu
 python -m uvicorn app.main:app --reload
+
+# in a second terminal, from backend/
 pytest -q
 
-# open
+# open the docs
 start http://127.0.0.1:8000/docs   # Windows
 open http://127.0.0.1:8000/docs    # macOS
 ```
 
-## 8. Contributing
+> On Windows PowerShell, set the admin password with `$env:ADMIN_PASSWORD="Campus1234"` instead of the `ADMIN_PASSWORD=...` prefix. See [RUN_COMMANDS.md](RUN_COMMANDS.md) for the full PowerShell walkthrough.
+
+## 9. Contributing
 
 Contributions, bug reports, and documentation improvements are welcome.
 
@@ -269,9 +300,10 @@ Contributions, bug reports, and documentation improvements are welcome.
 3. Run the test suite (`pytest -q` from `backend`) before opening a pull request.
 4. Describe your change clearly in the pull request.
 
-## 9. Contributors
+## 10. Contributors
 
 Thanks to everyone who has contributed to this project.
 
 - Project maintained by [yashasl](https://github.com/yashasl)
 - README and documentation improvements by [sahithi0422](https://github.com/sahithi0422)
+- Documentation improvements by [snehasacharya908](https://github.com/snehasacharya908)
