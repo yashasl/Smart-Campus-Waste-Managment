@@ -32,10 +32,10 @@ class Settings(BaseSettings):
     jwt_audience: str = "smart-campus-waste-web"
 
     database_url: str = (
-        "postgresql+psycopg://smartcampus:smartcampus@localhost:5433/smart_campus"
+        "postgresql+psycopg://smartcampus:smartcampus@localhost:5432/smart_campus"
     )
     test_database_url: str = (
-        "postgresql+psycopg://smartcampus:smartcampus@localhost:5433/smart_campus_test"
+        "postgresql+psycopg://smartcampus:smartcampus@localhost:5432/smart_campus_test"
     )
 
     cors_origins: str = "http://localhost:8000,http://127.0.0.1:8000"
