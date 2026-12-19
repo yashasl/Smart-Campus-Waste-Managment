@@ -6,15 +6,16 @@ CampusCycle helps a campus close the waste-management loop:
 
 Users report overflowing bins, spills, and litter with a photo and exact location. Reports route automatically to the responsible department, Facility Managers record the cleaning crew and resolve jobs with resolution notes, and the Super Admin tracks workloads, hotspots, and resolution trends across the campus.
 
-This repository contains a complete local (non-Docker) setup:
+This repository can run with Docker Compose (recommended, works on Linux, macOS and Windows) or as a local setup:
 - **Backend:** FastAPI + SQLAlchemy + PostgreSQL + Alembic + pytest
 - **Frontend:** vanilla HTML/CSS/JavaScript served by the same FastAPI app
 - **Auth:** short-lived JWT in an `HttpOnly` cookie + double-submit CSRF (`scw_access_token`, `scw_csrf_token`) on `X-CSRF-Token`
 
-> **Local-first.** The primary setup uses a local PostgreSQL instance (no Docker). A Docker Compose option is included for convenience — see [RUN_COMMANDS.md](RUN_COMMANDS.md).
+> **Easiest path: Docker.** With Docker installed you don't need Python, Node or PostgreSQL on your machine — see [Quick start with Docker](#quick-start-with-docker). The local setup below is for development without Docker.
 
 ## Contents
 
+- [Quick start with Docker](#quick-start-with-docker)
 - [Project layout](#project-layout)
 - [Prerequisites](#prerequisites)
 - [Backend setup](#1-backend-setup)
@@ -27,6 +28,45 @@ This repository contains a complete local (non-Docker) setup:
 - [Quick commands](#8-quick-commands)
 - [Contributing](#9-contributing)
 - [Contributors](#10-contributors)
+
+## Quick start with Docker
+
+**Requirements:** Docker Engine with the Compose plugin (Linux), or Docker Desktop (macOS/Windows). Nothing else needs to be installed.
+
+On Linux, to run Docker without `sudo`, add your user to the `docker` group once, then log out and back in:
+
+```bash
+sudo usermod -aG docker $USER
+```
+
+From the repository root:
+
+```bash
+docker compose up -d --build
+```
+
+Open http://127.0.0.1:8000 and sign in as `admin@campus.edu` / `Campus1234`. On start, the app container runs migrations, seeds reference data and creates the Super Admin automatically. PostgreSQL 18 runs in its own container, and its data is kept in a Docker volume, so it survives restarts.
+
+| Task | Command |
+|------|---------|
+| Start (build if needed) | `docker compose up -d --build` |
+| Start (existing images) | `docker compose up -d` |
+| Check container status | `docker compose ps` |
+| Follow app logs | `docker compose logs -f app` |
+| Follow database logs | `docker compose logs -f db` |
+| Stop | `docker compose down` |
+| Rebuild after code changes | `docker compose up -d --build` |
+| Open a shell in the app container | `docker compose exec app sh` |
+| Open `psql` on the database | `docker compose exec db psql -U smartcampus -d smart_campus` |
+| Wipe the database and uploads, start fresh | `docker compose down -v` |
+
+You can override these settings with environment variables or a `.env` file in the repository root: `APP_PORT` (default `8000`), `POSTGRES_PASSWORD`, `SECRET_KEY`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`. For example:
+
+```bash
+APP_PORT=8080 docker compose up -d --build
+```
+
+> Set a strong `SECRET_KEY` and `ADMIN_PASSWORD` before using this anywhere other than your own machine.
 
 ## Project layout
 
@@ -55,6 +95,8 @@ Smart-Campus-Waste-Managment/
 - **PostgreSQL** installed locally (not Docker)
   - macOS/Homebrew: `brew install postgresql@18`, then `brew services start postgresql@18`
   - Windows: PostgreSQL installer from https://www.postgresql.org/
+  - Fedora: `sudo dnf install postgresql-server postgresql`, then `sudo postgresql-setup --initdb && sudo systemctl enable --now postgresql`
+  - Ubuntu/Debian: `sudo apt install postgresql`, then `sudo systemctl enable --now postgresql`
 - A database role and database for the app
 
 ## 1. Backend setup
@@ -240,7 +282,7 @@ All endpoints are under `/api/v1`.
 
 ## 5. Key design decisions
 
-- **No Docker.** Local PostgreSQL service or manually initialized cluster; `.env` controls connection details.
+- **Docker optional.** Docker Compose runs the app and PostgreSQL with no host dependencies; the local setup uses a PostgreSQL service or manually initialized cluster, with `.env` controlling connection details.
 - **JWT in HttpOnly cookie**, never stored in browser `localStorage`. CSRF double-submit protects state-changing browser requests.
 - **Cleaning crew identity hidden from reporters** unless the crew is recorded on the complaint via work assignment.
 - **Reference IDs** generated transactionally as `SWR-YYYY-NNNNN` with a row-locked counter table.

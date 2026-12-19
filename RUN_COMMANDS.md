@@ -16,7 +16,7 @@ This guide covers both the Docker Compose path and a local PowerShell setup. For
 
 ## Easiest: Docker
 
-Requires Docker Desktop to be running. From the project root:
+Requires Docker (Docker Engine + Compose plugin on Linux, or Docker Desktop on macOS/Windows) to be running. From the project root:
 
 ```powershell
 docker compose up -d --build
