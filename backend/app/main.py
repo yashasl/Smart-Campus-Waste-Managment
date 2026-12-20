@@ -33,7 +33,7 @@ app = FastAPI(
     title=settings.app_name,
     version="1.0.0",
     description=(
-        "Campus waste reporting and management API. Report \u2192 Route \u2192 Resolve \u2192 Learn."
+        "Campus waste reporting and management API. Report \u2192 Assign \u2192 Resolve \u2192 Learn."
     ),
     lifespan=lifespan,
 )

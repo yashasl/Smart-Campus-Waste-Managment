@@ -30,7 +30,6 @@ from app.schemas.complaint import (
     FloorRef,
     ManagerRef,
 )
-from app.services.routing_service import route_complaint
 from app.services.upload_service import delete_attachments, save_uploads
 from app.utils.refs import next_complaint_reference
 
@@ -151,7 +150,6 @@ async def create_complaint(
                 event_metadata={"priority": payload.priority.value, "category_id": category.id},
             )
         )
-        route_complaint(db, complaint)
         attachments = await save_uploads(files, complaint, user.id, db)
         db.commit()
     except Exception:
@@ -171,6 +169,8 @@ def apply_complaint_filters(
     priority: Priority | None = None,
     building_id: int | None = None,
     department_id: int | None = None,
+    assigned_manager_id: int | None = None,
+    unassigned: bool = False,
     date_from: datetime | None = None,
     date_to: datetime | None = None,
     search: str | None = None,
@@ -185,6 +185,10 @@ def apply_complaint_filters(
         stmt = stmt.where(Complaint.building_id == building_id)
     if department_id is not None:
         stmt = stmt.where(Complaint.department_id == department_id)
+    if assigned_manager_id is not None:
+        stmt = stmt.where(Complaint.assigned_manager_id == assigned_manager_id)
+    if unassigned:
+        stmt = stmt.where(Complaint.assigned_manager_id.is_(None))
     if date_from is not None:
         stmt = stmt.where(Complaint.created_at >= date_from)
     if date_to is not None:

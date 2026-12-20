@@ -84,14 +84,15 @@ def can_view_complaint(user: User, complaint: Complaint) -> bool:
         return True
     if complaint.reporter_id == user.id:
         return True
-    if user.role == Role.facility_manager and complaint.department_id == user.department_id:
-        return True
-    return False
+    return is_assigned_manager(user, complaint)
 
 
 def can_view_assigned_to(user: User, complaint: Complaint) -> bool:
     if user.role == Role.super_admin:
         return True
-    if user.role == Role.facility_manager and complaint.department_id == user.department_id:
-        return True
-    return False
+    return is_assigned_manager(user, complaint)
+
+
+def is_assigned_manager(user: User, complaint: Complaint) -> bool:
+    """Facility Managers only work on complaints the Super Admin assigned to them."""
+    return user.role == Role.facility_manager and complaint.assigned_manager_id == user.id

@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from conftest import advance, assign_work, bearer
+from conftest import advance, assign_manager, assign_work, bearer
 
 
 def test_work_assignment_validation_and_permissions(
-    client, seed_data, tokens, make_complaint
+    client, seed_data, tokens, make_assigned_complaint
 ):
-    complaint = make_complaint().json()
+    complaint = make_assigned_complaint("fm")
 
     # Users cannot record work assignments
     user_attempt = assign_work(client, tokens, complaint["id"], "Team A", role="user")
@@ -18,7 +18,7 @@ def test_work_assignment_validation_and_permissions(
     )
     assert superadmin_attempt.status_code == 403
 
-    # FM of another department cannot assign work
+    # A Facility Manager who was not assigned the complaint cannot assign work
     wrong_department = assign_work(
         client, tokens, complaint["id"], "Team A", role="fm2"
     )
@@ -85,24 +85,26 @@ def test_valid_and_invalid_status_transitions(client, seed_data, tokens, make_co
     complaint = make_complaint().json()
 
     # submitted -> in_progress is not allowed via the status endpoint
-    direct_start = advance(client, tokens, complaint["id"], "in_progress")
+    direct_start = advance(client, tokens, complaint["id"], "in_progress", role="admin")
     assert direct_start.status_code == 409
     assert direct_start.json()["error"]["code"] == "invalid_transition"
 
     # submitted -> resolved is not allowed
-    direct_resolve = advance(client, tokens, complaint["id"], "resolved")
+    direct_resolve = advance(client, tokens, complaint["id"], "resolved", role="admin")
     assert direct_resolve.status_code == 409
 
-    # FM of another department gets a 404 (no access)
-    other_fm = advance(
-        client, tokens, complaint["id"], "under_review", role="fm2"
-    )
-    assert other_fm.status_code == 404
+    # Facility Managers have no access before the Super Admin assigns the complaint
+    unassigned = advance(client, tokens, complaint["id"], "under_review")
+    assert unassigned.status_code == 404
 
-    # FM can move submitted -> under_review
-    review = advance(client, tokens, complaint["id"], "under_review")
+    # Assigning a Facility Manager moves submitted -> under_review
+    review = assign_manager(client, tokens, complaint["id"], seed_data["users"]["fm"])
     assert review.status_code == 200, review.text
     assert review.json()["status"] == "under_review"
+
+    # A Facility Manager who was not assigned still gets a 404 (no access)
+    other_fm = advance(client, tokens, complaint["id"], "rejected", note="Not mine.", role="fm2")
+    assert other_fm.status_code == 404
 
     # under_review -> rejected works with a note
     rejected_current = client.get(
@@ -133,10 +135,10 @@ def test_valid_and_invalid_status_transitions(client, seed_data, tokens, make_co
     assert blocked_assignment.status_code == 409
 
 
-def test_full_resolution_workflow(client, seed_data, tokens, make_complaint):
-    complaint = make_complaint().json()
+def test_full_resolution_workflow(client, seed_data, tokens, make_complaint, make_assigned_complaint):
+    complaint = make_assigned_complaint("fm")
 
-    # FM records a work assignment that moves submitted -> in_progress
+    # FM records a work assignment that moves under_review -> in_progress
     assigned = assign_work(client, tokens, complaint["id"], "Day Shift Crew")
     assert assigned.status_code == 200, assigned.text
     version = assigned.json()["version"]
@@ -147,7 +149,7 @@ def test_full_resolution_workflow(client, seed_data, tokens, make_complaint):
     )
     assert invalid_reject.status_code == 409
 
-    # FM of another department cannot see the complaint at all
+    # A Facility Manager who was not assigned cannot see the complaint at all
     other_fm = client.get(
         f"/api/v1/complaints/{complaint['id']}", headers=bearer(tokens["fm2"])
     )

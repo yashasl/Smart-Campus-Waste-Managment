@@ -131,7 +131,7 @@ def facility_manager_dashboard(db: Session, fm: User) -> FacilityManagerDashboar
             ),
         )
         .select_from(Complaint)
-        .where(Complaint.department_id == fm.department_id)
+        .where(Complaint.assigned_manager_id == fm.id)
     ).one()
     return FacilityManagerDashboardOut(
         total=int(row[0] or 0),
@@ -254,7 +254,14 @@ def super_admin_dashboard(db: Session, admin: User) -> SuperAdminDashboardOut:
     recent: list[ComplaintOut] = [
         serialize_complaint(item, admin, include_attachments=False) for item in recent_rows
     ]
+    unassigned = db.execute(
+        select(func.count(Complaint.id)).where(
+            Complaint.assigned_manager_id.is_(None),
+            Complaint.status.in_([ComplaintStatus.submitted, ComplaintStatus.under_review]),
+        )
+    ).scalar_one()
     return SuperAdminDashboardOut(
+        unassigned=int(unassigned or 0),
         total=stats["total"],
         submitted=stats["submitted"],
         under_review=stats["under_review"],

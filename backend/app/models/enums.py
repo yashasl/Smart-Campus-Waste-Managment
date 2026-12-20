@@ -41,6 +41,7 @@ OPEN_STATUSES = (
 
 class HistoryEvent(str, enum.Enum):
     submitted = "submitted"
+    # Kept so history recorded before manual assignment still displays
     routed = "routed"
     routing_unmatched = "routing_unmatched"
     routing_ambiguous = "routing_ambiguous"

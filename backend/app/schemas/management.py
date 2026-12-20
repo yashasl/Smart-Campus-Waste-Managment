@@ -163,34 +163,6 @@ class CategoryOut(BaseModel):
     complaint_count: int = 0
 
 
-class RuleCreate(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    category_id: int
-    department_id: int
-    priority: int = Field(default=100, ge=1, le=1000)
-    is_active: bool = True
-
-
-class RuleUpdate(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    priority: int | None = Field(default=None, ge=1, le=1000)
-    is_active: bool | None = None
-
-
-class RuleOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    category_id: int
-    category_name: str | None = None
-    department_id: int
-    department_name: str | None = None
-    priority: int
-    is_active: bool
-
-
 class UserUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

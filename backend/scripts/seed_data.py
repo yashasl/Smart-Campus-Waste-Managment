@@ -1,4 +1,4 @@
-"""Seed configurable departments, buildings, areas, floors, categories and routing rules.
+"""Seed configurable departments, buildings, areas, floors, and categories.
 
 Run from the backend directory:
     python scripts/seed_data.py
@@ -16,7 +16,7 @@ from sqlalchemy import select  # noqa: E402
 
 from app.db.session import SessionLocal  # noqa: E402
 from app.models.building import Building, CampusArea, Floor  # noqa: E402
-from app.models.category import CategoryDepartmentRule, ComplaintCategory  # noqa: E402
+from app.models.category import ComplaintCategory  # noqa: E402
 from app.models.department import Department  # noqa: E402
 from app.models.enums import Priority  # noqa: E402
 
@@ -115,20 +115,10 @@ CATEGORIES = [
     ("Other", "Other waste issues not covered by the categories above", None, Priority.low),
 ]
 
-# (category name, department code, priority number) - lower number wins.
-ROUTING_RULES = [
-    ("E-Waste", "ITEW", 10),
-    ("Food Waste", "CAF", 10),
-    ("Wet Waste", "HSK", 10),
-    ("Overflowing Bin", "HSK", 20),
-    ("Littering", "HSK", 20),
-    ("Plastic Waste", "HSK", 20),
-]
-
 
 def main() -> None:
     db = SessionLocal()
-    created = {"departments": 0, "buildings": 0, "areas": 0, "floors": 0, "categories": 0, "rules": 0}
+    created = {"departments": 0, "buildings": 0, "areas": 0, "floors": 0, "categories": 0}
     try:
         departments: dict[str, Department] = {}
         for name, code, description in DEPARTMENTS:
@@ -209,26 +199,6 @@ def main() -> None:
                 db.flush()
                 created["categories"] += 1
             categories[name] = category
-
-        for category_name, dept_code, priority in ROUTING_RULES:
-            category = categories[category_name]
-            department = departments[dept_code]
-            rule = db.execute(
-                select(CategoryDepartmentRule).where(
-                    CategoryDepartmentRule.category_id == category.id,
-                    CategoryDepartmentRule.department_id == department.id,
-                )
-            ).scalar_one_or_none()
-            if rule is None:
-                db.add(
-                    CategoryDepartmentRule(
-                        category_id=category.id,
-                        department_id=department.id,
-                        priority=priority,
-                        is_active=True,
-                    )
-                )
-                created["rules"] += 1
 
         db.commit()
         print("Seed complete:", ", ".join(f"{key}={value}" for key, value in created.items()))

@@ -58,6 +58,7 @@ class SuperAdminDashboardOut(BaseModel):
     resolved: int
     rejected: int
     high_urgent_open: int
+    unassigned: int = 0
     avg_resolution_minutes: float | None
     resolution_rate: float
     department_workload: list[DepartmentWorkload]

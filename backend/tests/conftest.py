@@ -40,7 +40,7 @@ from app.db.base import Base  # noqa: E402
 from app.db.session import SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.building import Building, CampusArea, Floor  # noqa: E402
-from app.models.category import CategoryDepartmentRule, ComplaintCategory  # noqa: E402
+from app.models.category import ComplaintCategory  # noqa: E402
 from app.models.department import Department  # noqa: E402
 from app.models.enums import Priority, Role  # noqa: E402
 from app.models.user import User  # noqa: E402
@@ -117,12 +117,6 @@ def seed_data():
         inactive_cat = ComplaintCategory(name="Inactive Category", is_active=False)
         db.add_all([bin_cat, food_cat, other_cat, inactive_cat])
         db.flush()
-        db.add_all(
-            [
-                CategoryDepartmentRule(category_id=bin_cat.id, department_id=hsk.id, priority=10),
-                CategoryDepartmentRule(category_id=food_cat.id, department_id=caf.id, priority=10),
-            ]
-        )
 
         admin = User(
             full_name="Campus Admin",
@@ -243,6 +237,20 @@ def make_complaint(client, seed_data, tokens):
         if files:
             request_kwargs["files"] = files
         return client.post("/api/v1/complaints", **request_kwargs)
+
+    return _make
+
+
+@pytest.fixture
+def make_assigned_complaint(client, seed_data, tokens, make_complaint):
+    """Create a complaint and have the Super Admin assign it to a Facility Manager."""
+
+    def _make(manager: str = "fm", **overrides):
+        created = make_complaint(**overrides)
+        assert created.status_code == 201, created.text
+        assigned = assign_manager(client, tokens, created.json()["id"], seed_data["users"][manager])
+        assert assigned.status_code == 200, assigned.text
+        return assigned.json()
 
     return _make
 
