@@ -28,9 +28,11 @@ from app.schemas.complaint import (
     ComplaintCreate,
     ComplaintHistoryOut,
     ComplaintOut,
+    ManagerAssignmentIn,
     StatusUpdateIn,
     WorkAssignmentIn,
 )
+from app.services.assignment_service import assign_manager
 from app.services.assignment_service import record_work_assignment as assign_work
 from app.services.assignment_service import transition_status
 from app.services.complaint_service import (
@@ -182,6 +184,28 @@ def get_complaint_history(
     if complaint is None or not can_view_complaint(user, complaint):
         raise AppError(404, "Complaint not found.", "not_found")
     return [serialize_history(entry, user) for entry in complaint.history]
+
+
+@router.patch("/{complaint_id}/assign-manager", response_model=ComplaintOut)
+def assign_facility_manager(
+    complaint_id: int,
+    payload: ManagerAssignmentIn,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_roles(Role.super_admin)),
+    _: None = Depends(verify_csrf),
+) -> ComplaintOut:
+    complaint = load_complaint(db, complaint_id)
+    if complaint is None:
+        raise AppError(404, "Complaint not found.", "not_found")
+    updated = assign_manager(
+        db,
+        complaint,
+        admin,
+        payload.facility_manager_id,
+        payload.note,
+        payload.expected_version,
+    )
+    return serialize_complaint(updated, admin, include_attachments=True)
 
 
 @router.patch("/{complaint_id}/work-assignment", response_model=ComplaintOut)

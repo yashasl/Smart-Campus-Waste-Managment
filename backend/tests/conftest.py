@@ -273,3 +273,16 @@ def advance(client, tokens, complaint_id, target, *, version=None, note=None, re
         json=body,
         headers=bearer(tokens[role]),
     )
+
+
+def assign_manager(client, tokens, complaint_id, manager_id, *, version=None, note=None, role="admin"):
+    body = {"facility_manager_id": manager_id}
+    if version is not None:
+        body["expected_version"] = version
+    if note is not None:
+        body["note"] = note
+    return client.patch(
+        f"/api/v1/complaints/{complaint_id}/assign-manager",
+        json=body,
+        headers=bearer(tokens[role]),
+    )
