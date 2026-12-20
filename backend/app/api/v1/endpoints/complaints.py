@@ -16,6 +16,7 @@ from app.core.permissions import (
     can_view_assigned_to,
     can_view_complaint,
     get_current_user,
+    is_assigned_manager,
     require_roles,
     verify_csrf,
 )
@@ -121,6 +122,8 @@ def list_complaints(
     priority: Priority | None = None,
     building_id: int | None = None,
     department_id: int | None = None,
+    assigned_manager_id: int | None = None,
+    unassigned: bool = False,
     date_from: date | None = None,
     date_to: date | None = None,
     search: str | None = Query(default=None, max_length=200),
@@ -136,13 +139,9 @@ def list_complaints(
     start, end = parse_date_range(date_from, date_to)
     stmt = select(Complaint)
 
-    # Facility Managers see complaints in their assigned department
+    # Facility Managers only see complaints the Super Admin assigned to them
     if user.role == Role.facility_manager:
-        if department_id is not None and department_id != user.department_id:
-            raise AppError(403, "You can only view complaints in your assigned department.", "forbidden")
-        stmt = stmt.where(Complaint.department_id == user.department_id)
-    elif department_id is not None:
-        stmt = stmt.where(Complaint.department_id == department_id)
+        stmt = stmt.where(Complaint.assigned_manager_id == user.id)
 
     stmt = apply_complaint_filters(
         stmt,
@@ -151,6 +150,8 @@ def list_complaints(
         priority=priority,
         building_id=building_id,
         department_id=department_id,
+        assigned_manager_id=assigned_manager_id,
+        unassigned=unassigned,
         date_from=start,
         date_to=end,
         search=search,
@@ -219,8 +220,8 @@ def record_work_assignment(
     complaint = load_complaint(db, complaint_id)
     if complaint is None:
         raise AppError(404, "Complaint not found.", "not_found")
-    if complaint.department_id != fm.department_id:
-        raise AppError(403, "You can only assign work in your assigned department.", "forbidden")
+    if not is_assigned_manager(fm, complaint):
+        raise AppError(403, "You can only assign work on complaints assigned to you.", "forbidden")
     updated = assign_work(
         db,
         complaint,
@@ -250,9 +251,9 @@ def update_status(
     if user.role not in (Role.facility_manager, Role.super_admin):
         raise AppError(403, "Only Facility Managers and Super Admins can update complaint status.", "forbidden")
 
-    # Facility Managers can only update complaints in their department
-    if user.role == Role.facility_manager and complaint.department_id != user.department_id:
-        raise AppError(403, "You can only update complaints in your assigned department.", "forbidden")
+    # Facility Managers can only update complaints assigned to them
+    if user.role == Role.facility_manager and not is_assigned_manager(user, complaint):
+        raise AppError(403, "You can only update complaints assigned to you.", "forbidden")
 
     updated = transition_status(
         db,

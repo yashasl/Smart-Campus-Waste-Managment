@@ -10,7 +10,7 @@ from app.core.permissions import require_roles, verify_csrf
 from app.core.security import hash_password
 from app.db.session import get_db
 from app.models.building import Building, CampusArea, Floor
-from app.models.category import CategoryDepartmentRule, ComplaintCategory
+from app.models.category import ComplaintCategory
 from app.models.complaint import Complaint
 from app.models.department import Department
 from app.models.enums import ComplaintStatus, Role
@@ -35,9 +35,6 @@ from app.schemas.management import (
     FloorOut,
     FloorUpdate,
     LocationTreeOut,
-    RuleCreate,
-    RuleOut,
-    RuleUpdate,
     UserUpdate,
 )
 from app.services.auth_service import create_facility_manager_account
@@ -82,18 +79,6 @@ def category_to_out(item: ComplaintCategory, complaint_count: int = 0) -> Catego
         default_priority=item.default_priority,
         is_active=item.is_active,
         complaint_count=complaint_count,
-    )
-
-
-def rule_to_out(item: CategoryDepartmentRule) -> RuleOut:
-    return RuleOut(
-        id=item.id,
-        category_id=item.category_id,
-        category_name=item.category.name if item.category else None,
-        department_id=item.department_id,
-        department_name=item.department.name if item.department else None,
-        priority=item.priority,
-        is_active=item.is_active,
     )
 
 
@@ -181,11 +166,6 @@ def delete_department(department_id: int, db: Session = Depends(get_db)) -> dict
         "categories": db.execute(
             select(func.count(ComplaintCategory.id)).where(
                 ComplaintCategory.default_department_id == department_id
-            )
-        ).scalar_one(),
-        "routing rules": db.execute(
-            select(func.count(CategoryDepartmentRule.id)).where(
-                CategoryDepartmentRule.department_id == department_id
             )
         ).scalar_one(),
         "campus areas": db.execute(
@@ -411,7 +391,7 @@ def delete_floor(floor_id: int, db: Session = Depends(get_db)) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Categories & routing rules
+# Categories
 # ---------------------------------------------------------------------------
 
 
@@ -488,63 +468,6 @@ def delete_category(category_id: int, db: Session = Depends(get_db)) -> dict:
     db.delete(item)
     db.commit()
     return {"message": "Category deleted."}
-
-
-@router.get("/routing-rules", response_model=list[RuleOut])
-def list_rules(db: Session = Depends(get_db)) -> list[RuleOut]:
-    items = (
-        db.execute(
-            select(CategoryDepartmentRule).order_by(
-                CategoryDepartmentRule.category_id, CategoryDepartmentRule.priority
-            )
-        )
-        .scalars()
-        .all()
-    )
-    return [rule_to_out(item) for item in items]
-
-
-@router.post("/routing-rules", response_model=RuleOut, status_code=status.HTTP_201_CREATED)
-def create_rule(payload: RuleCreate, db: Session = Depends(get_db)) -> RuleOut:
-    if db.get(ComplaintCategory, payload.category_id) is None:
-        raise AppError(422, "The selected category does not exist.", "invalid_category")
-    if db.get(Department, payload.department_id) is None:
-        raise AppError(422, "The selected department does not exist.", "invalid_department")
-    item = CategoryDepartmentRule(
-        category_id=payload.category_id,
-        department_id=payload.department_id,
-        priority=payload.priority,
-        is_active=payload.is_active,
-    )
-    db.add(item)
-    commit_or_conflict(db, "A routing rule for this category and department already exists.")
-    db.refresh(item)
-    return rule_to_out(item)
-
-
-@router.patch("/routing-rules/{rule_id}", response_model=RuleOut)
-def update_rule(rule_id: int, payload: RuleUpdate, db: Session = Depends(get_db)) -> RuleOut:
-    item = db.get(CategoryDepartmentRule, rule_id)
-    if item is None:
-        raise AppError(404, "Routing rule not found.", "not_found")
-    data = payload.model_dump(exclude_unset=True)
-    if "priority" in data and data["priority"] is not None:
-        item.priority = data["priority"]
-    if "is_active" in data and data["is_active"] is not None:
-        item.is_active = data["is_active"]
-    db.commit()
-    db.refresh(item)
-    return rule_to_out(item)
-
-
-@router.delete("/routing-rules/{rule_id}")
-def delete_rule(rule_id: int, db: Session = Depends(get_db)) -> dict:
-    item = db.get(CategoryDepartmentRule, rule_id)
-    if item is None:
-        raise AppError(404, "Routing rule not found.", "not_found")
-    db.delete(item)
-    db.commit()
-    return {"message": "Routing rule deleted."}
 
 
 # ---------------------------------------------------------------------------

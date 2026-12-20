@@ -1,5 +1,5 @@
 from app.models.building import Building, CampusArea, Floor
-from app.models.category import CategoryDepartmentRule, ComplaintCategory
+from app.models.category import ComplaintCategory
 from app.models.complaint import (
     Complaint,
     ComplaintAttachment,
@@ -14,7 +14,6 @@ __all__ = [
     "Building",
     "CampusArea",
     "Floor",
-    "CategoryDepartmentRule",
     "ComplaintCategory",
     "Complaint",
     "ComplaintAttachment",

@@ -7,10 +7,8 @@ from app.db.session import SessionLocal
 from app.models.complaint import Complaint
 
 
-def _resolve_complaint(client, seed_data, tokens, make_complaint, minutes_ago=90):
-    created = make_complaint()
-    assert created.status_code == 201, created.text
-    complaint = created.json()
+def _resolve_complaint(client, seed_data, tokens, make_assigned_complaint, minutes_ago=90):
+    complaint = make_assigned_complaint("fm")
     # Work assignment records the cleaning staff/team name and starts the work
     assert (
         assign_work(client, tokens, complaint["id"], "Day Shift Crew").status_code == 200
@@ -36,9 +34,11 @@ def _resolve_complaint(client, seed_data, tokens, make_complaint, minutes_ago=90
 
 
 def test_dashboards_and_analytics_use_real_data(
-    client, seed_data, tokens, make_complaint
+    client, seed_data, tokens, make_complaint, make_assigned_complaint
 ):
-    resolved = _resolve_complaint(client, seed_data, tokens, make_complaint, minutes_ago=90)
+    resolved = _resolve_complaint(
+        client, seed_data, tokens, make_assigned_complaint, minutes_ago=90
+    )
     other_reporter = make_complaint(
         role="user2",
         title="Litter outside Block B",
@@ -83,6 +83,7 @@ def test_dashboards_and_analytics_use_real_data(
     assert admin_data["total"] == 2
     assert admin_data["resolved"] == 1
     assert admin_data["submitted"] == 1
+    assert admin_data["unassigned"] == 1
     assert admin_data["high_urgent_open"] >= 1
     assert 88 <= admin_data["avg_resolution_minutes"] <= 92
     assert admin_data["resolution_rate"] == 50.0

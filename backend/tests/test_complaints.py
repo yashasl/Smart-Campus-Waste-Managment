@@ -2,13 +2,11 @@ from __future__ import annotations
 
 import re
 
-from conftest import PNG_BYTES, assign_work, bearer
+from conftest import PNG_BYTES, assign_manager, assign_work, bearer
 from app.core.config import settings
-from app.db.session import SessionLocal
-from app.models.category import CategoryDepartmentRule
 
 
-def test_create_complaint_with_photo_routes_department(client, seed_data, tokens, make_complaint):
+def test_create_complaint_with_photo_waits_for_admin(client, seed_data, tokens, make_complaint):
     response = make_complaint(
         files=[("files", ("bin.png", PNG_BYTES, "image/png"))],
     )
@@ -16,7 +14,8 @@ def test_create_complaint_with_photo_routes_department(client, seed_data, tokens
     data = response.json()
     assert re.fullmatch(r"SWR-\d{4}-00001", data["reference"])
     assert data["status"] == "submitted"
-    assert data["department"]["id"] == seed_data["departments"]["hsk"]
+    assert data["department"] is None
+    assert data["assigned_manager"] is None
     assert data["attachments"] and data["attachments"][0]["content_type"] == "image/png"
     assert data["version"] == 1
     assert data["assigned_to"] is None
@@ -30,9 +29,9 @@ def test_create_complaint_with_photo_routes_department(client, seed_data, tokens
         f"/api/v1/complaints/{data['id']}/history", headers=bearer(tokens["user"])
     )
     assert history.status_code == 200
+    # The system does not route complaints; only the submission is recorded
     event_types = [item["event_type"] for item in history.json()]
-    assert "submitted" in event_types
-    assert "routed" in event_types
+    assert event_types == ["submitted"]
 
     attachment = data["attachments"][0]
     download = client.get(attachment["url"], headers=bearer(tokens["user"]))
@@ -73,57 +72,37 @@ def test_custom_location_and_invalid_location_validation(client, seed_data, toke
     assert missing_field.status_code == 422
 
 
-def test_unmatched_routing_leaves_complaint_without_department(
-    client, seed_data, tokens, make_complaint
-):
-    response = make_complaint(
-        category_id=seed_data["categories"]["other"],
-        building_id=seed_data["buildings"]["custom"],
-        campus_area_id=None,
-        floor_id=None,
-        custom_location="Open ground behind the sports complex",
-    )
-    assert response.status_code == 201, response.text
-    data = response.json()
-    assert data["department"] is None
-    assert data["status"] == "submitted"
+def test_new_complaints_wait_in_the_admin_queue(client, seed_data, tokens, make_complaint):
+    data = make_complaint().json()
 
-    history = client.get(
-        f"/api/v1/complaints/{data['id']}/history", headers=bearer(tokens["admin"])
-    ).json()
-    assert any(item["event_type"] == "routing_unmatched" for item in history)
+    # No Facility Manager sees a complaint until the Super Admin assigns it
+    for role in ("fm", "fm2"):
+        listed = client.get("/api/v1/complaints", headers=bearer(tokens[role]))
+        assert listed.status_code == 200
+        assert listed.json()["total"] == 0
 
-    queue = client.get(
-        "/api/v1/complaints?status=submitted", headers=bearer(tokens["admin"])
-    )
+    queue = client.get("/api/v1/complaints?unassigned=true", headers=bearer(tokens["admin"]))
     assert queue.status_code == 200
     assert [item["id"] for item in queue.json()["items"]] == [data["id"]]
 
+    dashboard = client.get("/api/v1/dashboard/super-admin", headers=bearer(tokens["admin"]))
+    assert dashboard.json()["unassigned"] == 1
 
-def test_ambiguous_routing_leaves_complaint_unrouted(
-    client, seed_data, tokens, make_complaint
-):
-    db = SessionLocal()
-    try:
-        db.add(
-            CategoryDepartmentRule(
-                category_id=seed_data["categories"]["bin"],
-                department_id=seed_data["departments"]["caf"],
-                priority=10,
-            )
-        )
-        db.commit()
-    finally:
-        db.close()
+    assert assign_manager(client, tokens, data["id"], seed_data["users"]["fm2"]).status_code == 200
 
-    response = make_complaint()
-    assert response.status_code == 201, response.text
-    assert response.json()["department"] is None
-    history = client.get(
-        f"/api/v1/complaints/{response.json()['id']}/history",
+    assert (
+        client.get("/api/v1/complaints?unassigned=true", headers=bearer(tokens["admin"]))
+        .json()["total"]
+        == 0
+    )
+    by_manager = client.get(
+        f"/api/v1/complaints?assigned_manager_id={seed_data['users']['fm2']}",
         headers=bearer(tokens["admin"]),
     ).json()
-    assert any(item["event_type"] == "routing_ambiguous" for item in history)
+    assert [item["id"] for item in by_manager["items"]] == [data["id"]]
+    assert client.get("/api/v1/dashboard/super-admin", headers=bearer(tokens["admin"])).json()[
+        "unassigned"
+    ] == 0
 
 
 def test_upload_validation_and_transaction_rollback(
@@ -168,14 +147,25 @@ def test_ownership_and_role_visibility(client, seed_data, tokens, make_complaint
         ).status_code
         == 404
     )
-    # Facility manager of another department cannot see it
+    # No Facility Manager can see it before it is assigned
+    for role in ("fm", "fm2"):
+        assert (
+            client.get(
+                f"/api/v1/complaints/{complaint_id}", headers=bearer(tokens[role])
+            ).status_code
+            == 404
+        )
+
+    assert assign_manager(client, tokens, complaint_id, seed_data["users"]["fm"]).status_code == 200
+
+    # A different Facility Manager still cannot see it
     assert (
         client.get(
             f"/api/v1/complaints/{complaint_id}", headers=bearer(tokens["fm2"])
         ).status_code
         == 404
     )
-    # Facility manager of the owning department can see it
+    # The assigned Facility Manager can see it
     assert (
         client.get(
             f"/api/v1/complaints/{complaint_id}", headers=bearer(tokens["fm"])
@@ -201,31 +191,28 @@ def test_ownership_and_role_visibility(client, seed_data, tokens, make_complaint
     assert fm_list.json()["total"] == 1
 
 
-def test_list_access_rules(client, seed_data, tokens, make_complaint):
-    make_complaint()
+def test_list_access_rules(client, seed_data, tokens, make_assigned_complaint):
+    make_assigned_complaint("fm")
 
     department_id = seed_data["departments"]["hsk"]
-    assert (
-        client.get(
-            f"/api/v1/complaints?department_id={department_id}",
-            headers=bearer(tokens["fm"]),
-        ).status_code
-        == 200
+    own = client.get(
+        f"/api/v1/complaints?department_id={department_id}", headers=bearer(tokens["fm"])
     )
-    assert (
-        client.get(
-            f"/api/v1/complaints?department_id={department_id}",
-            headers=bearer(tokens["fm2"]),
-        ).status_code
-        == 403
+    assert own.status_code == 200
+    assert own.json()["total"] == 1
+
+    # A department filter does not reveal complaints assigned to someone else
+    other = client.get(
+        f"/api/v1/complaints?department_id={department_id}", headers=bearer(tokens["fm2"])
     )
-    assert (
-        client.get(
-            f"/api/v1/complaints?department_id={department_id}",
-            headers=bearer(tokens["admin"]),
-        ).status_code
-        == 200
+    assert other.status_code == 200
+    assert other.json()["total"] == 0
+
+    admin = client.get(
+        f"/api/v1/complaints?department_id={department_id}", headers=bearer(tokens["admin"])
     )
+    assert admin.status_code == 200
+    assert admin.json()["total"] == 1
 
 
 def test_pagination_search_and_filters(client, seed_data, tokens, make_complaint):
