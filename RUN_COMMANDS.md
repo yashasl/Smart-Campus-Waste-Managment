@@ -42,8 +42,8 @@ These are the PowerShell commands to run the Smart Campus Waste Management Syste
 ## Roles (new model)
 
 - **User** — submits reports, tracks own status
-- **Facility Manager** — reviews department reports, records cleaning crew/work assignment, resolves jobs
-- **Super Admin** — manages users and Facility Managers, full analytics and CSV export
+- **Facility Manager** — works only on complaints the Super Admin assigned to them, records cleaning crew/work assignment, resolves jobs
+- **Super Admin** — reviews every new complaint and assigns it to a Facility Manager, manages users and Facility Managers, full analytics and CSV export
 
 Public registration creates **User** accounts only. Facility Manager and Super Admin accounts are created by the Super Admin via `/pages/admin-facility-managers.html` or `scripts/create_admin.py`.
 
@@ -150,7 +150,7 @@ cd backend
 pytest -q
 ```
 
-Expected: `22 passed`
+Expected: `24 passed`
 
 Tests run against the temporary test database `smart_campus_test` and truncate tables between tests.
 

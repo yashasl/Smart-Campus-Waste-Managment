@@ -169,7 +169,7 @@ export const NAVIGATION = {
         },
         {
           key: "admin-categories",
-          label: "Categories & routing",
+          label: "Categories",
           href: "/pages/admin-categories.html",
           icon: "tags",
         },
@@ -212,7 +212,7 @@ export const PAGE_TITLES = {
   "admin-users": ["Users", "Manage user accounts"],
   "admin-facility-managers": ["Facility Managers", "Manage facility manager accounts"],
   "admin-departments": ["Departments", "Responsible teams and their complaint load"],
-  "admin-categories": ["Categories & routing", "Waste types, defaults, and routing rules"],
+  "admin-categories": ["Categories", "Waste types reporters can choose from"],
   "admin-locations": ["Campus locations", "Buildings, areas, and floors used in reports"],
   "admin-reports": ["Reports & analytics", "Trends, hotspots, and exportable records"],
   profile: ["Profile", "Manage your account details"],
