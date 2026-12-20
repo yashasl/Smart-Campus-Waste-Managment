@@ -22,6 +22,7 @@ import {
 } from "./config.js";
 import { initProtectedPage } from "./shell.js";
 import {
+  openAssignManagerDialog,
   openRejectDialog,
   openResolveDialog,
   openReviewDialog,
@@ -136,12 +137,12 @@ function switchField(name, label, checked, hint = "") {
   </div>`;
 }
 
-function statusChips(counts) {
+function statusChips(counts, extraChips = "") {
   return `<div class="summary-chips">${STATUS_ORDER.map(
     (status) => `<span class="summary-chip">${escapeHtml(STATUS_LABELS[status])} <strong>${
       Number(counts[status]) || 0
     }</strong></span>`
-  ).join("")}</div>`;
+  ).join("")}${extraChips}</div>`;
 }
 
 function formModal({
@@ -226,9 +227,18 @@ async function initAdminComplaints() {
   const statusSelect = document.getElementById("filter-status");
   const prioritySelect = document.getElementById("filter-priority");
   const departmentSelect = document.getElementById("filter-department");
+  const managerSelect = document.getElementById("filter-manager");
   const categorySelect = document.getElementById("filter-category");
   const buildingSelect = document.getElementById("filter-building");
   const clearButton = document.getElementById("clear-filters");
+  const filterSelects = [
+    statusSelect,
+    prioritySelect,
+    departmentSelect,
+    managerSelect,
+    categorySelect,
+    buildingSelect,
+  ];
 
   const state = {
     page: 1,
@@ -256,10 +266,11 @@ async function initAdminComplaints() {
   if (params.get("status") && statusSelect) statusSelect.value = params.get("status");
 
   const loadConfig = async () => {
-    const [departments, categories, buildings] = await Promise.all([
+    const [departments, categories, buildings, managers] = await Promise.all([
       api.get("/admin/departments"),
       api.get("/admin/categories"),
       api.get("/admin/buildings"),
+      api.get("/admin/facility-managers"),
     ]);
     state.departments = departments;
     state.categories = categories;
@@ -268,6 +279,13 @@ async function initAdminComplaints() {
       departmentSelect.innerHTML = optionsHtml(departments, {
         placeholder: "All departments",
       });
+    }
+    if (managerSelect) {
+      managerSelect.innerHTML = `${optionsHtml(
+        [{ id: "unassigned", name: "Unassigned" }],
+        { placeholder: "All managers" }
+      )}${optionsHtml(managers)}`;
+      if (params.get("unassigned") === "true") managerSelect.value = "unassigned";
     }
     if (categorySelect) {
       categorySelect.innerHTML = optionsHtml(categories, {
@@ -285,7 +303,10 @@ async function initAdminComplaints() {
     if (!summaryRoot) return;
     try {
       const data = await api.get("/dashboard/super-admin");
-      summaryRoot.innerHTML = statusChips(data);
+      summaryRoot.innerHTML = statusChips(
+        data,
+        `<span class="summary-chip">Unassigned <strong>${Number(data.unassigned) || 0}</strong></span>`
+      );
     } catch {
       summaryRoot.innerHTML = "";
     }
@@ -306,6 +327,8 @@ async function initAdminComplaints() {
       category_id: categorySelect?.value,
       building_id: buildingSelect?.value,
     };
+    if (managerSelect?.value === "unassigned") values.unassigned = "true";
+    else values.assigned_manager_id = managerSelect?.value;
     Object.entries(values).forEach(([key, value]) => {
       if (value) query.set(key, value);
     });
@@ -326,7 +349,7 @@ async function initAdminComplaints() {
       listRoot.innerHTML = data.items.length
         ? `<div class="table-wrap"><table class="data-table">
             <thead><tr>
-              <th>Report</th><th>Reporter</th><th>Department</th><th>Assigned to</th>
+              <th>Report</th><th>Reporter</th><th>Facility manager</th><th>Cleaning crew</th>
               <th>Status</th><th>Priority</th><th>Submitted</th><th></th>
             </tr></thead>
             <tbody>${data.items
@@ -355,7 +378,8 @@ async function initAdminComplaints() {
               await Promise.all([loadList(), loadSummary()]);
             },
           };
-          if (action === "review") openReviewDialog(options);
+          if (action === "assign-manager") openAssignManagerDialog(options);
+          else if (action === "review") openReviewDialog(options);
           else if (action === "reject") openRejectDialog(options);
           else if (action === "resolve") openResolveDialog(options);
           else if (action === "work-assignment") openWorkAssignmentDialog(options);
@@ -381,26 +405,25 @@ async function initAdminComplaints() {
   await loadList();
 
   searchInput?.addEventListener("input", debounce(applyFilters, 350));
-  [statusSelect, prioritySelect, departmentSelect, categorySelect, buildingSelect].forEach(
-    (select) => select?.addEventListener("change", applyFilters)
-  );
+  filterSelects.forEach((select) => select?.addEventListener("change", applyFilters));
   filterForm?.addEventListener("submit", (event) => {
     event.preventDefault();
     applyFilters();
   });
   clearButton?.addEventListener("click", () => {
     if (searchInput) searchInput.value = "";
-    [statusSelect, prioritySelect, departmentSelect, categorySelect, buildingSelect].forEach(
-      (select) => {
-        if (select) select.value = "";
-      }
-    );
+    filterSelects.forEach((select) => {
+      if (select) select.value = "";
+    });
     applyFilters();
   });
 }
 
 function adminComplaintRow(item) {
   const actions = [];
+  if (["submitted", "under_review", "in_progress"].includes(item.status)) {
+    actions.push('<button type="button" class="btn btn-primary btn-sm" data-row-action="assign-manager" data-complaint-id="' + item.id + '">' + (item.assigned_manager ? "Reassign" : "Assign") + '</button>');
+  }
   if (item.status === "submitted") {
     actions.push('<button type="button" class="btn btn-soft btn-sm" data-row-action="review" data-complaint-id="' + item.id + '">Review</button>');
   }
@@ -424,11 +447,12 @@ function adminComplaintRow(item) {
       <div class="cell-sub">${escapeHtml(item.reporter_email || "")}</div>
     </td>
     <td>${
-      item.department
-        ? `<span style="font-size:0.82rem">${escapeHtml(item.department.name)}</span>`
-        : '<span class="badge priority-high">Needs routing</span>'
+      item.assigned_manager
+        ? `<div style="font-size:0.82rem">${escapeHtml(item.assigned_manager.full_name)}</div>
+      <div class="cell-sub">${escapeHtml(item.department?.name || "")}</div>`
+        : '<span class="badge priority-high">Unassigned</span>'
     }</td>
-    <td style="font-size:0.82rem">${escapeHtml(item.assigned_to || "Unassigned")}</td>
+    <td style="font-size:0.82rem">${escapeHtml(item.assigned_to || "—")}</td>
     <td>${statusBadge(item.status)}</td>
     <td>${priorityBadge(item.priority)}</td>
     <td>
