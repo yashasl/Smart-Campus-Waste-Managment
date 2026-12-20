@@ -83,6 +83,11 @@ class Complaint(Base):
         ForeignKey("departments.id", ondelete="SET NULL"), nullable=True, index=True
     )
 
+    # Super Admin manually assigns each complaint to one Facility Manager
+    assigned_manager_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+
     # Facility Manager records cleaning staff/team name as plain text (offline coordination)
     assigned_to: Mapped[str | None] = mapped_column(String(200), nullable=True, index=True)
     work_assignment_notes: Mapped[str | None] = mapped_column(Text)
@@ -110,6 +115,9 @@ class Complaint(Base):
     campus_area: Mapped["CampusArea | None"] = relationship("CampusArea", lazy="joined")
     floor: Mapped["Floor | None"] = relationship("Floor", lazy="joined")
     department: Mapped["Department | None"] = relationship("Department", lazy="joined")
+    assigned_manager: Mapped["User | None"] = relationship(
+        "User", foreign_keys=[assigned_manager_id], lazy="joined"
+    )
 
     attachments: Mapped[list["ComplaintAttachment"]] = relationship(
         "ComplaintAttachment", back_populates="complaint", cascade="all, delete-orphan", lazy="select"

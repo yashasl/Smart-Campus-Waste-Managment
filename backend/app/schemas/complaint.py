@@ -61,6 +61,13 @@ class FloorRef(BaseModel):
     name: str
 
 
+class ManagerRef(BaseModel):
+    id: int
+    full_name: str
+    department_id: int | None = None
+    department_name: str | None = None
+
+
 class AttachmentOut(BaseModel):
     id: int
     original_filename: str
@@ -84,6 +91,7 @@ class ComplaintOut(BaseModel):
     custom_location: str | None = None
     nearby_landmark: str | None = None
     department: DepartmentRef | None = None
+    assigned_manager: ManagerRef | None = None
     assigned_to: str | None = None
     work_assignment_notes: str | None = None
     reporter_id: int
@@ -120,6 +128,14 @@ class WorkAssignmentIn(BaseModel):
     @classmethod
     def strip_assigned_to(cls, value: object) -> object:
         return value.strip() if isinstance(value, str) else value
+
+
+class ManagerAssignmentIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    facility_manager_id: int
+    note: str | None = Field(default=None, max_length=1000)
+    expected_version: int | None = None
 
 
 class StatusUpdateIn(BaseModel):

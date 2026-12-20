@@ -16,6 +16,81 @@ from app.services.complaint_service import (
 )
 
 
+def assign_manager(
+    db: Session,
+    complaint: Complaint,
+    admin: User,
+    facility_manager_id: int,
+    note: str | None,
+    expected_version: int | None,
+) -> Complaint:
+    """Super Admin manually hands an open complaint to one Facility Manager.
+
+    The complaint takes the manager's department. Assigning a newly submitted
+    complaint also marks it Under Review, because the admin has reviewed it.
+    """
+    ensure_complaint_version(complaint, expected_version)
+
+    if complaint.status in (ComplaintStatus.resolved, ComplaintStatus.rejected):
+        raise AppError(
+            409,
+            "Closed complaints cannot be assigned to a Facility Manager.",
+            "invalid_transition",
+        )
+
+    manager = db.get(User, facility_manager_id)
+    if manager is None or manager.role != Role.facility_manager:
+        raise AppError(422, "Please choose a valid Facility Manager.", "invalid_facility_manager")
+    if not manager.is_active:
+        raise AppError(422, "This Facility Manager account is inactive.", "invalid_facility_manager")
+    if manager.department_id is None:
+        raise AppError(
+            422,
+            "This Facility Manager has no department. Set one before assigning complaints.",
+            "invalid_facility_manager",
+        )
+    if complaint.assigned_manager_id == manager.id:
+        raise AppError(
+            409,
+            "This complaint is already assigned to that Facility Manager.",
+            "already_assigned",
+        )
+
+    old_status = complaint.status
+    previous_manager_id = complaint.assigned_manager_id
+
+    complaint.assigned_manager_id = manager.id
+    complaint.assigned_manager = manager
+    complaint.department_id = manager.department_id
+    complaint.department = manager.department
+    if complaint.status == ComplaintStatus.submitted:
+        complaint.status = ComplaintStatus.under_review
+    touch(complaint)
+
+    department_name = manager.department.name if manager.department else None
+    clean_note = (note or "").strip() or None
+    add_history(
+        db,
+        complaint,
+        actor=admin,
+        event_type=HistoryEvent.manager_assigned.value,
+        note=clean_note or f"Assigned to {department_name or 'a Facility Manager'}.",
+        old_status=old_status.value,
+        new_status=complaint.status.value,
+        metadata={
+            "facility_manager_id": manager.id,
+            "facility_manager_name": manager.full_name,
+            "department_id": manager.department_id,
+            "department_name": department_name,
+            "previous_facility_manager_id": previous_manager_id,
+        },
+    )
+
+    db.commit()
+    db.refresh(complaint)
+    return complaint
+
+
 def record_work_assignment(
     db: Session,
     complaint: Complaint,

@@ -28,6 +28,7 @@ from app.schemas.complaint import (
     ComplaintOut,
     DepartmentRef,
     FloorRef,
+    ManagerRef,
 )
 from app.services.routing_service import route_complaint
 from app.services.upload_service import delete_attachments, save_uploads
@@ -234,6 +235,18 @@ def serialize_attachment(complaint: Complaint, attachment) -> AttachmentOut:
     )
 
 
+def serialize_manager(complaint: Complaint) -> ManagerRef | None:
+    manager = complaint.assigned_manager
+    if manager is None:
+        return None
+    return ManagerRef(
+        id=manager.id,
+        full_name=manager.full_name,
+        department_id=manager.department_id,
+        department_name=manager.department.name if manager.department else None,
+    )
+
+
 def serialize_complaint(
     complaint: Complaint,
     viewer: User,
@@ -290,6 +303,7 @@ def serialize_complaint(
             if complaint.department
             else None
         ),
+        assigned_manager=serialize_manager(complaint) if show_assigned else None,
         assigned_to=complaint.assigned_to,
         work_assignment_notes=complaint.work_assignment_notes if show_assigned else None,
         reporter_id=complaint.reporter_id,
@@ -326,6 +340,10 @@ def serialize_history(
         else:
             actor_name = "Facility Manager"
 
+    metadata = entry.event_metadata
+    if not (is_super_admin or is_fm) and metadata and "facility_manager_name" in metadata:
+        metadata = {key: value for key, value in metadata.items() if key != "facility_manager_name"}
+
     return ComplaintHistoryOut(
         id=entry.id,
         event_type=entry.event_type,
@@ -334,7 +352,7 @@ def serialize_history(
         actor_name=actor_name,
         actor_role=actor_role,
         note=entry.note,
-        event_metadata=entry.event_metadata,
+        event_metadata=metadata,
         created_at=entry.created_at,
     )
 
