@@ -378,6 +378,7 @@ const HISTORY_ICON = {
   routed: "route",
   routing_unmatched: "alert-triangle",
   routing_ambiguous: "alert-triangle",
+  manager_assigned: "user-plus",
   work_assigned: "user-plus",
   status_changed: "activity",
   resolved: "check-circle",
@@ -394,6 +395,11 @@ function historyTitle(entry) {
       return "Needs manual routing";
     case "routing_ambiguous":
       return "Routing needs review";
+    case "manager_assigned": {
+      const meta = entry.event_metadata || {};
+      const who = meta.facility_manager_name || "a Facility Manager";
+      return meta.department_name ? `Assigned to ${who} (${meta.department_name})` : `Assigned to ${who}`;
+    }
     case "work_assigned":
       return `Work assigned to ${entry.event_metadata?.assigned_to || "cleaning staff"}`;
     case "status_changed":
@@ -522,6 +528,7 @@ function renderDetail({ user, complaint, history, root, reload }) {
   const canOperate = isSuperAdmin || isFacilityManager;
   const canRecordWorkAssignment = isFacilityManager && complaint.status !== "resolved" && complaint.status !== "rejected";
   const resolved = complaint.status === "resolved";
+  const isOpen = ["submitted", "under_review", "in_progress"].includes(complaint.status);
 
   const meta = [
     ["Category", escapeHtml(complaint.category?.name || "—")],
@@ -530,7 +537,7 @@ function renderDetail({ user, complaint, history, root, reload }) {
       "Department",
       complaint.department
         ? escapeHtml(complaint.department.name)
-        : '<span class="badge priority-high">Needs routing</span>',
+        : '<span class="badge priority-high">Not assigned yet</span>',
     ],
     ["Building", escapeHtml(complaint.building?.name || "—")],
     [
@@ -541,6 +548,14 @@ function renderDetail({ user, complaint, history, root, reload }) {
     ],
     ["Room / exact spot", escapeHtml(complaint.room_area || "—")],
   ];
+  if (canOperate) {
+    meta.splice(3, 0, [
+      "Facility manager",
+      complaint.assigned_manager
+        ? escapeHtml(complaint.assigned_manager.full_name)
+        : '<span class="badge priority-high">Unassigned</span>',
+    ]);
+  }
   if (complaint.custom_location) {
     meta.push(["Custom location", escapeHtml(complaint.custom_location)]);
   }
@@ -584,6 +599,12 @@ function renderDetail({ user, complaint, history, root, reload }) {
     : "";
 
   let actionButtons = "";
+  if (isSuperAdmin && isOpen) {
+    actionButtons += `<button type="button" class="btn btn-primary btn-block" data-action="assign-manager">${icon(
+      "user-plus",
+      17
+    )}<span>${complaint.assigned_manager ? "Reassign Facility Manager" : "Assign Facility Manager"}</span></button>`;
+  }
   if (canRecordWorkAssignment) {
     actionButtons += `<button type="button" class="btn btn-primary btn-block" data-action="work-assignment">${icon(
       "user-plus",
@@ -596,6 +617,12 @@ function renderDetail({ user, complaint, history, root, reload }) {
       17
     )}<span>Mark resolved</span></button>`;
   }
+  if (isSuperAdmin && ["submitted", "under_review"].includes(complaint.status)) {
+    actionButtons += `<button type="button" class="btn btn-secondary btn-block" data-action="reject">${icon(
+      "alert-circle",
+      17
+    )}<span>Reject report</span></button>`;
+  }
 
   let reporterHint = "";
   if (user.role === "user") {
@@ -603,12 +630,12 @@ function renderDetail({ user, complaint, history, root, reload }) {
       reporterHint = `<div class="alert alert-info">${icon(
         "info",
         18
-      )}<div><strong>Under review</strong>Your report has been submitted and is being reviewed.</div></div>`;
+      )}<div><strong>Submitted</strong>The admin will review your report and assign it to a Facility Manager.</div></div>`;
     } else if (complaint.status === "under_review") {
       reporterHint = `<div class="alert alert-info">${icon(
         "info",
         18
-      )}<div><strong>Being reviewed</strong>The Facility Manager is reviewing your report.</div></div>`;
+      )}<div><strong>Assigned</strong>Your report has been assigned to a Facility Manager, who will arrange the cleanup.</div></div>`;
     } else if (complaint.status === "in_progress") {
       reporterHint = `<div class="alert alert-info">${icon(
         "info",
@@ -639,8 +666,14 @@ function renderDetail({ user, complaint, history, root, reload }) {
           17
         )}</span>
         <div class="detail-staff-meta">
-          <div class="detail-staff-name">Not assigned yet</div>
-          <div class="detail-staff-sub">${complaint.department ? escapeHtml(complaint.department.name) : "Waiting for routing"}</div>
+          <div class="detail-staff-name">No cleaning crew yet</div>
+          <div class="detail-staff-sub">${
+            complaint.assigned_manager
+              ? `Facility Manager: ${escapeHtml(complaint.assigned_manager.full_name)}`
+              : complaint.department
+              ? escapeHtml(complaint.department.name)
+              : "Waiting for the admin to assign a Facility Manager"
+          }</div>
         </div>
       </div>`;
 
@@ -686,7 +719,7 @@ function renderDetail({ user, complaint, history, root, reload }) {
 
       <section class="card">
         <div class="card-header">
-          <div><h3>Activity timeline</h3><p>Every routing and field update is recorded.</p></div>
+          <div><h3>Activity timeline</h3><p>Every assignment and update is recorded.</p></div>
         </div>
         <div class="card-body">${renderTimeline(history)}</div>
       </section>
@@ -742,7 +775,7 @@ function renderDetail({ user, complaint, history, root, reload }) {
             <span class="icon" style="color:var(--color-primary)">${icon("shield-check", 20)}</span>
             <div>
               <h3 style="font-size:0.9rem;margin-bottom:4px">Keeping campus clean</h3>
-              <p class="small muted">Reports are routed to the responsible department and tracked until the work is complete.</p>
+              <p class="small muted">The admin reviews every report and assigns it to a Facility Manager, who tracks it until the work is complete.</p>
             </div>
           </div>
         </div>
@@ -766,6 +799,14 @@ function bindDetailActions({ user, complaint, root, reload }) {
       dialog.showModal();
     });
   });
+
+  const assignManagerButton = root.querySelector('[data-action="assign-manager"]');
+  assignManagerButton?.addEventListener("click", () =>
+    openAssignManagerDialog({ complaint, reload })
+  );
+
+  const rejectButton = root.querySelector('[data-action="reject"]');
+  rejectButton?.addEventListener("click", () => openRejectDialog({ complaint, reload }));
 
   const workAssignmentButton = root.querySelector('[data-action="work-assignment"]');
   workAssignmentButton?.addEventListener("click", () =>
@@ -1004,6 +1045,120 @@ export function openRejectDialog({ complaint, reload }) {
       });
       modal.close();
       toast("The complaint has been rejected.", "success");
+      await reload();
+    } catch (error) {
+      setButtonLoading(submit, false);
+      setFormAlert(alertBox, friendlyError(error), "error");
+      if (error instanceof ApiError && error.code === "version_conflict") {
+        setTimeout(async () => {
+          modal.close();
+          await reload();
+        }, 1200);
+      }
+    }
+  });
+}
+
+export async function openAssignManagerDialog({ complaint, reload }) {
+  let managers;
+  try {
+    managers = await api.get("/admin/facility-managers?active=true");
+  } catch (error) {
+    toast(friendlyError(error), "error");
+    return;
+  }
+  const available = managers.filter(
+    (manager) => manager.department_id && manager.id !== complaint.assigned_manager?.id
+  );
+  if (!available.length) {
+    toast(
+      "Create an active Facility Manager with a department before assigning complaints.",
+      "error",
+      "No Facility Manager available"
+    );
+    return;
+  }
+
+  const reassigning = Boolean(complaint.assigned_manager);
+  const form = document.createElement("form");
+  form.id = "assign-manager-form";
+  form.className = "modal-form";
+  form.noValidate = true;
+  form.innerHTML = `<div id="assign-manager-alert" class="alert hidden"></div>
+    ${
+      reassigning
+        ? `<div class="alert alert-info">${icon(
+            "info",
+            18
+          )}<div>Currently assigned to <strong>${escapeHtml(
+            complaint.assigned_manager.full_name
+          )}</strong>. Reassigning moves the complaint to the new manager's queue.</div></div>`
+        : ""
+    }
+    <div class="field">
+      <label for="assign-manager">Facility Manager <span class="required">*</span></label>
+      <select class="select" id="assign-manager" name="facility_manager_id" required>
+        <option value="">Choose a Facility Manager</option>
+        ${available
+          .map(
+            (manager) =>
+              `<option value="${manager.id}">${escapeHtml(manager.full_name)} · ${escapeHtml(
+                manager.department_name || "No department"
+              )}</option>`
+          )
+          .join("")}
+      </select>
+      <div class="field-error" data-error-for="facility_manager_id"></div>
+      <div class="field-hint">The complaint moves to this manager's department and appears only in their queue.</div>
+    </div>
+    <div class="field">
+      <label for="assign-manager-note">Note for the manager (optional)</label>
+      <textarea class="textarea" id="assign-manager-note" name="note" maxlength="1000" rows="3" placeholder="Add priority, access details, or other instructions…"></textarea>
+    </div>`;
+
+  const footer = document.createElement("div");
+  footer.innerHTML = `<button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+    <button type="submit" form="assign-manager-form" class="btn btn-primary" id="confirm-assign-manager">${icon(
+      "user-plus",
+      16
+    )}<span>${reassigning ? "Reassign" : "Assign"}</span></button>`;
+
+  const modal = openModal({
+    title: reassigning ? "Reassign Facility Manager" : "Assign Facility Manager",
+    subtitle: `${complaint.reference} · ${complaint.title}`,
+    content: form,
+    footer,
+    size: "modal-lg",
+  });
+  footer.querySelector("[data-close-modal]")?.addEventListener("click", modal.close);
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const alertBox = form.querySelector("#assign-manager-alert");
+    const select = form.elements.namedItem("facility_manager_id");
+    const errorSlot = form.querySelector('[data-error-for="facility_manager_id"]');
+    errorSlot.textContent = "";
+    clearFormAlert(alertBox);
+    if (!select.value) {
+      errorSlot.textContent = "Choose a Facility Manager.";
+      select.setAttribute("aria-invalid", "true");
+      select.focus();
+      return;
+    }
+    const submit = form.querySelector("#confirm-assign-manager");
+    setButtonLoading(submit, true, "Assigning…");
+    try {
+      const updated = await api.patch(`/complaints/${complaint.id}/assign-manager`, {
+        facility_manager_id: Number(select.value),
+        note: form.elements.namedItem("note").value.trim() || null,
+        expected_version: complaint.version,
+      });
+      modal.close();
+      toast(
+        `Assigned to ${updated.assigned_manager?.full_name || "the Facility Manager"}.`,
+        "success",
+        reassigning ? "Complaint reassigned" : "Complaint assigned"
+      );
       await reload();
     } catch (error) {
       setButtonLoading(submit, false);

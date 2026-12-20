@@ -545,7 +545,7 @@ async function initFMDashboard() {
   if (welcome) {
     welcome.innerHTML = `<div>
       <h2>${greeting()}, ${escapeHtml(user.full_name.split(" ")[0])}</h2>
-      <p>Review incoming reports for your department and record cleaning work assignments.</p>
+      <p>Work on the reports the admin assigned to you and record cleaning crew assignments.</p>
     </div>
     <span class="chip" style="border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff">${icon(
       "briefcase",
@@ -565,12 +565,12 @@ async function initFMDashboard() {
     const open = stats.submitted + stats.under_review + stats.in_progress;
     statsRoot.innerHTML = `
       <article class="kpi-card">
-        <div class="kpi-top"><span class="kpi-label">Department total</span><span class="kpi-icon">${icon(
+        <div class="kpi-top"><span class="kpi-label">Assigned to you</span><span class="kpi-icon">${icon(
           "clipboard-list",
           17
         )}</span></div>
         <div class="kpi-value">${stats.total}</div>
-        <div class="kpi-foot">All complaints in your department</div>
+        <div class="kpi-foot">All complaints the admin assigned to you</div>
       </article>
       <article class="kpi-card">
         <div class="kpi-top"><span class="kpi-label">Open</span><span class="kpi-icon amber">${icon(
@@ -628,7 +628,7 @@ async function initFMDashboard() {
         : emptyState({
             iconName: "clipboard-list",
             title: "No complaints yet",
-            text: "Reports in your department will appear here.",
+            text: "Reports the admin assigns to you will appear here.",
           });
       if (paginationRoot) {
         renderPagination(paginationRoot, data, (page) => {
@@ -717,10 +717,10 @@ async function initSuperAdminDashboard() {
       <h2>${greeting()}, ${escapeHtml(user.full_name.split(" ")[0])}</h2>
       <p>Here is how campus waste operations are moving today.</p>
     </div>
-    <a class="btn btn-primary" href="/pages/admin-complaints.html?status=submitted">${icon(
-      "route",
+    <a class="btn btn-primary" href="/pages/admin-complaints.html?unassigned=true">${icon(
+      "user-plus",
       17
-    )}<span>Review new reports</span></a>`;
+    )}<span>Assign new reports</span></a>`;
   }
 
   const load = async () => {
@@ -745,7 +745,7 @@ async function initSuperAdminDashboard() {
             17
           )}</span></div>
           <div class="kpi-value">${data.total}</div>
-          <div class="kpi-foot">${data.submitted} new · ${data.in_progress} in progress</div>
+          <div class="kpi-foot">${data.unassigned} unassigned · ${data.in_progress} in progress</div>
         </article>
         <article class="kpi-card">
           <div class="kpi-top"><span class="kpi-label">High &amp; urgent open</span><span class="kpi-icon red">${icon(
