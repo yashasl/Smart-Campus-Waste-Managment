@@ -2,9 +2,9 @@
 
 CampusCycle helps a campus close the waste-management loop:
 
-**Report → Route → Resolve → Learn.**
+**Report → Assign → Resolve → Learn.**
 
-Users report overflowing bins, spills, and litter with a photo and exact location. Reports route automatically to the responsible department, Facility Managers record the cleaning crew and resolve jobs with resolution notes, and the Super Admin tracks workloads, hotspots, and resolution trends across the campus.
+Users report overflowing bins, spills, and litter with a photo and exact location. The Super Admin reviews each report and assigns it by hand to a Facility Manager. That manager records the cleaning crew and resolves the job with a resolution note, and the Super Admin tracks workloads, hotspots, and resolution trends across the campus. The system never assigns complaints on its own.
 
 This repository can run with Docker Compose (recommended, works on Linux, macOS and Windows) or as a local setup:
 - **Backend:** FastAPI + SQLAlchemy + PostgreSQL + Alembic + pytest
@@ -160,7 +160,7 @@ alembic upgrade head
 python scripts/seed_data.py
 ```
 
-Seed creates departments, buildings, campus areas, floors, waste categories, and routing rules.
+Seed creates departments, buildings, campus areas, floors, and waste categories.
 
 ### Create the first Super Admin
 
@@ -198,14 +198,14 @@ Roles and landing pages:
 - `pages/user-dashboard.html` — user: own reports, status, submit a new issue
 - `pages/complaint-create.html` — submit a waste report with photos
 - `pages/complaint-detail.html?id=<id>` — follow one report
-- `pages/facility-manager-dashboard.html` — Facility Manager: department queue, work assignments
-- `pages/facility-manager-complaints.html` — Facility Manager complaint queue with status actions
+- `pages/facility-manager-dashboard.html` — Facility Manager: complaints assigned to them, work assignments
+- `pages/facility-manager-complaints.html` — Facility Manager queue of assigned complaints with status actions
 - `pages/super-admin-dashboard.html` — Super Admin: operations overview
-- `pages/admin-complaints.html` — review and resolve all reports
+- `pages/admin-complaints.html` — review all reports and assign them to Facility Managers
 - `pages/admin-users.html` — manage user accounts
 - `pages/admin-facility-managers.html` — manage Facility Manager accounts
 - `pages/admin-departments.html` — responsible teams
-- `pages/admin-categories.html` — waste categories and routing rules
+- `pages/admin-categories.html` — waste categories
 - `pages/admin-locations.html` — buildings, areas, floors
 - `pages/admin-reports.html` — analytics and CSV export
 - `pages/profile.html` — personal details and password
@@ -231,10 +231,10 @@ pytest -q
 Expected result:
 
 ```
-22 passed, 1 warning in ~25s
+24 passed, 2 warnings in ~30s
 ```
 
-Tests run against the temporary test database, truncate tables between tests, and exercise auth, submission, assignment, status transitions, routing, analytics, and upload validation.
+Tests run against the temporary test database, truncate tables between tests, and exercise auth, submission, manual manager assignment, work assignment, status transitions, analytics, and upload validation.
 
 ## 4. API overview
 
@@ -250,7 +250,8 @@ All endpoints are under `/api/v1`.
 ### Complaints
 - `POST /complaints` — submit a report (multipart: `payload` JSON + optional `files`)
 - `GET /complaints/mine` — user's own complaints
-- `GET /complaints` — Facility Manager/Super Admin complaint queue with filters and pagination
+- `GET /complaints` — Super Admin: all complaints; Facility Manager: only complaints assigned to them. Filters include `assigned_manager_id` and `unassigned=true`
+- `PATCH /complaints/{id}/assign-manager` — Super Admin assigns or reassigns a Facility Manager (submitted → under_review)
 - `GET /complaints/{id}` — complaint detail, attachments, history
 - `PATCH /complaints/{id}/work-assignment` — Facility Manager records cleaning crew (moves to in_progress)
 - `PATCH /complaints/{id}/status` — Facility Manager/Super Admin change status (under_review → in_progress → resolved; reject)
@@ -266,7 +267,6 @@ All endpoints are under `/api/v1`.
 - `GET/POST/PATCH/DELETE /admin/areas`
 - `GET/POST/PATCH/DELETE /admin/floors`
 - `GET/POST/PATCH/DELETE /admin/categories`
-- `GET/POST/PATCH/DELETE /admin/routing-rules`
 - `GET/POST/PATCH /admin/facility-managers` — manage Facility Manager accounts
 - `GET/PATCH/DELETE /admin/users` — manage user accounts
 - `GET /admin/locations` — combined building/area/floor tree
@@ -286,7 +286,7 @@ All endpoints are under `/api/v1`.
 - **JWT in HttpOnly cookie**, never stored in browser `localStorage`. CSRF double-submit protects state-changing browser requests.
 - **Cleaning crew identity hidden from reporters** unless the crew is recorded on the complaint via work assignment.
 - **Reference IDs** generated transactionally as `SWR-YYYY-NNNNN` with a row-locked counter table.
-- **Routing precedence:** active category→department rule (lowest priority wins), then category default department, then campus-area department, otherwise admin manual-routing queue.
+- **Manual assignment only:** new complaints have no department or manager. The Super Admin reviews each one and assigns it to an active Facility Manager; the complaint takes that manager's department. Facility Managers only see and act on complaints assigned to them, and the admin can reassign an open complaint at any time.
 - **Status workflow:** Submitted → Under Review → In Progress → Resolved; Submitted/Under Review can be Rejected. Resolved is terminal and requires a resolution note.
 - **Optimistic locking** via `version`; concurrent updates return `409 version_conflict`.
 - **Uploads:** max 3 images, 5 MB each, JPG/PNG/WebP validated by magic byte and extension, stored outside public web root and served only through authorized endpoints.

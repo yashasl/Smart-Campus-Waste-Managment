@@ -980,7 +980,7 @@ async function initAdminDepartments() {
       : emptyState({
           iconName: "building-2",
           title: "No departments yet",
-          text: "Create the teams that will receive routed complaints.",
+          text: "Create the teams that Facility Managers belong to.",
         });
 
     listRoot.querySelectorAll("[data-edit-department]").forEach((button) => {
@@ -1005,7 +1005,7 @@ async function initAdminDepartments() {
     const editing = Boolean(item);
     formModal({
       title: editing ? "Edit department" : "Add department",
-      subtitle: editing ? item.name : "Create a responsible team for routing complaints.",
+      subtitle: editing ? item.name : "Create a responsible team for Facility Managers.",
       body: `<div class="field-row">
           ${textField("name", "Department name", {
             value: item?.name || "",
@@ -1081,7 +1081,7 @@ async function initAdminDepartments() {
 }
 
 /* ==========================================================================
-   Categories & routing
+   Categories
    ========================================================================== */
 
 async function initAdminCategories() {
@@ -1098,15 +1098,8 @@ async function initAdminCategories() {
   if (!ctx) return;
 
   const categoryRoot = document.getElementById("categories-root");
-  const ruleRoot = document.getElementById("rules-root");
-  const addRuleButton = document.getElementById("add-rule");
   let departments = [];
   let categories = [];
-  let rules = [];
-
-  const categoryById = (id) => categories.find((item) => item.id === Number(id));
-  const departmentName = (id) =>
-    departments.find((item) => item.id === Number(id))?.name || "—";
 
   const loadReference = async () => {
     departments = await api.get("/admin/departments");
@@ -1116,7 +1109,7 @@ async function initAdminCategories() {
     categories = await api.get("/admin/categories");
     categoryRoot.innerHTML = categories.length
       ? `<div class="table-wrap"><table class="data-table">
-          <thead><tr><th>Category</th><th>Default department</th><th>Default priority</th><th>Reports</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>Category</th><th>Usual department</th><th>Default priority</th><th>Reports</th><th>Status</th><th></th></tr></thead>
           <tbody>${categories
             .map(
               (item) => `<tr>
@@ -1171,62 +1164,6 @@ async function initAdminCategories() {
     });
   };
 
-  const loadRules = async () => {
-    rules = await api.get("/admin/routing-rules");
-    ruleRoot.innerHTML = rules.length
-      ? `<div>${rules
-          .map(
-            (rule) => `<div class="rule-row">
-              <span><strong>${escapeHtml(rule.category_name || "—")}</strong></span>
-              <span class="rule-arrow">${icon("arrow-right", 16)}</span>
-              <span>${escapeHtml(rule.department_name || "—")}</span>
-              <span class="rule-priority">Priority ${rule.priority}</span>
-              <div class="table-actions">
-                <button class="icon-btn" data-edit-rule="${rule.id}" title="Edit rule" aria-label="Edit rule">${icon(
-              "edit-3",
-              15
-            )}</button>
-                <button class="icon-btn danger" data-delete-rule="${
-                  rule.id
-                }" title="Delete rule" aria-label="Delete rule">${icon("trash-2", 15)}</button>
-              </div>
-            </div>`
-          )
-          .join("")}</div>`
-      : emptyState({
-          iconName: "route",
-          title: "No routing rules",
-          text: "Categories without a rule fall back to their default department.",
-        });
-
-    ruleRoot.querySelectorAll("[data-edit-rule]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const rule = rules.find((entry) => String(entry.id) === String(button.dataset.editRule));
-        if (rule) openRuleModal(rule);
-      });
-    });
-    ruleRoot.querySelectorAll("[data-delete-rule]").forEach((button) => {
-      button.addEventListener("click", async () => {
-        const rule = rules.find((entry) => String(entry.id) === String(button.dataset.deleteRule));
-        if (!rule) return;
-        const confirmed = await confirmDialog({
-          title: "Delete routing rule?",
-          message: `${rule.category_name} → ${rule.department_name} will no longer be used for automatic routing.`,
-          confirmLabel: "Delete rule",
-          danger: true,
-        });
-        if (!confirmed) return;
-        try {
-          await api.delete(`/admin/routing-rules/${rule.id}`);
-          toast("Routing rule deleted.", "success");
-          await loadRules();
-        } catch (error) {
-          toast(friendlyError(error), "error");
-        }
-      });
-    });
-  };
-
   const openCategoryModal = (item = null) => {
     const editing = Boolean(item);
     formModal({
@@ -1243,10 +1180,10 @@ async function initAdminCategories() {
         rows: 2,
       })}
       <div class="field-row">
-        ${selectField("default_department_id", "Default department", departments, {
+        ${selectField("default_department_id", "Usual department", departments, {
           value: item?.default_department_id || "",
           placeholder: "No default",
-          hint: "Used when no routing rule matches.",
+          hint: "For reference only. The admin assigns each complaint to a Facility Manager.",
         })}
         ${selectField(
           "default_priority",
@@ -1285,9 +1222,7 @@ async function initAdminCategories() {
           ? api.patch(`/admin/categories/${item.id}`, payload)
           : api.post("/admin/categories", payload);
       },
-      onSuccess: async () => {
-        await Promise.all([loadCategories(), loadRules()]);
-      },
+      onSuccess: loadCategories,
     });
   };
 
@@ -1308,78 +1243,13 @@ async function initAdminCategories() {
     }
   };
 
-  const openRuleModal = (rule = null) => {
-    const editing = Boolean(rule);
-    formModal({
-      title: editing ? "Edit routing rule" : "Add routing rule",
-      subtitle:
-        "Rules send a category to a department. The lowest priority number wins when several rules match.",
-      body: `${
-        editing
-          ? `<div class="alert alert-info">${icon(
-              "info",
-              18
-            )}<div>${escapeHtml(rule.category_name)} → ${escapeHtml(rule.department_name)}</div></div>`
-          : `<div class="field-row">
-              ${selectField("category_id", "Category", categories, {
-                placeholder: "Select a category",
-                required: true,
-              })}
-              ${selectField("department_id", "Department", departments, {
-                placeholder: "Select a department",
-                required: true,
-              })}
-            </div>`
-      }
-      ${textField("priority", "Rule priority", {
-        value: rule?.priority ?? 100,
-        type: "number",
-        required: true,
-        min: 1,
-        max: 1000,
-        hint: "Lower numbers win. Use 1 for the highest-priority rule.",
-      })}
-      ${switchField("is_active", "Active rule", editing ? rule.is_active : true)}`,
-      submitLabel: editing ? "Save rule" : "Create rule",
-      successMessage: editing ? "Routing rule updated." : "Routing rule created.",
-      onSubmit: async (form) => {
-        const priority = Number(form.elements.namedItem("priority").value);
-        const isActive = form.elements.namedItem("is_active").checked;
-        clearFieldErrors(form);
-        if (!priority || priority < 1 || priority > 1000) {
-          setFieldError(form, "priority", "Enter a priority from 1 to 1000.");
-          throw new ApiError(422, "Please review the highlighted fields.");
-        }
-        if (editing) {
-          return api.patch(`/admin/routing-rules/${rule.id}`, {
-            priority,
-            is_active: isActive,
-          });
-        }
-        const categoryId = form.elements.namedItem("category_id").value;
-        const departmentId = form.elements.namedItem("department_id").value;
-        if (!categoryId || !departmentId) {
-          throw new ApiError(422, "Choose both a category and a department.");
-        }
-        return api.post("/admin/routing-rules", {
-          category_id: Number(categoryId),
-          department_id: Number(departmentId),
-          priority,
-          is_active: isActive,
-        });
-      },
-      onSuccess: loadRules,
-    });
-  };
-
   document
     .getElementById("add-category")
     ?.addEventListener("click", () => openCategoryModal());
-  addRuleButton?.addEventListener("click", () => openRuleModal());
 
   try {
     await loadReference();
-    await Promise.all([loadCategories(), loadRules()]);
+    await loadCategories();
   } catch (error) {
     renderError(categoryRoot, friendlyError(error), () => window.location.reload());
   }
@@ -1601,7 +1471,7 @@ async function initAdminLocations() {
     const editing = Boolean(area);
     formModal({
       title: editing ? "Edit area" : "Add area",
-      subtitle: `${building.name} · Areas help route complaints to the right department.`,
+      subtitle: `${building.name} · Areas help reporters describe exactly where the issue is.`,
       body: `<div class="field-row">
           ${textField("name", "Area name", {
             value: area?.name || "",
@@ -1617,7 +1487,7 @@ async function initAdminLocations() {
         ${selectField("department_id", "Owning department", departments, {
           value: area?.department_id || "",
           placeholder: "No department",
-          hint: "Fallback routing uses this department when no category rule applies.",
+          hint: "For reference only. The admin assigns each complaint to a Facility Manager.",
         })}
         ${switchField("is_active", "Active area", editing ? area.is_active : true)}`,
       submitLabel: editing ? "Save changes" : "Create area",

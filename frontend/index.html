@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="CampusCycle is a smart campus waste reporting and management system: report, route, resolve, and learn." />
+  <meta name="description" content="CampusCycle is a smart campus waste reporting and management system: report, assign, resolve, and learn." />
   <meta name="scw-api-base" content="/api/v1" />
   <title>CampusCycle · Smart Campus Waste Reporting</title>
   <link rel="stylesheet" href="/assets/css/variables.css" />
@@ -51,10 +51,10 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <span class="eyebrow"><span class="dot"></span> Report · Route · Resolve · Learn</span>
+          <span class="eyebrow"><span class="dot"></span> Report · Assign · Resolve · Learn</span>
           <h1>A cleaner campus starts with <em>one report.</em></h1>
           <p class="hero-lead">
-            Campus members report waste issues with a photo and an exact location. The system routes each report to the responsible department, and the Facility Manager assigns cleaning teams and closes the loop with verified resolution notes.
+            Campus members report waste issues with a photo and an exact location. The admin reviews each report and assigns it to the right Facility Manager, who assigns a cleaning team and closes the loop with verified resolution notes.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary btn-lg" href="/register.html">
@@ -65,7 +65,7 @@
           </div>
           <p class="hero-note">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /><path d="m9 12 2 2 4-4" /></svg>
-            <span><strong>Tracked end to end.</strong> Every routing, assignment, and resolution is recorded.</span>
+            <span><strong>Tracked end to end.</strong> Every review, assignment, and resolution is recorded.</span>
           </p>
         </div>
 
@@ -93,7 +93,7 @@
                 <span class="flow-step-icon">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3" /><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="3" /></svg>
                 </span>
-                <div><strong>Automatic routing</strong><span>Sent to the right department by category rule.</span></div>
+                <div><strong>Admin assignment</strong><span>Reviewed and assigned to a Facility Manager.</span></div>
                 <span class="badge status-under_review">Under review</span>
               </div>
               <div class="flow-step">
@@ -136,7 +136,7 @@
         </div>
         <div class="trust-item">
           <span class="icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3" /><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="3" /></svg></span>
-          Department routing
+          Admin assignment
         </div>
         <div class="trust-item">
           <span class="icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg></span>
@@ -154,7 +154,7 @@
         <div class="landing-section-head">
           <span class="eyebrow"><span class="dot"></span>Built for real operations</span>
           <h2>Less chasing. More cleaning.</h2>
-          <p>Every screen is designed around the people who report, route, and resolve campus waste issues. No spreadsheets, no lost messages, no guesswork.</p>
+          <p>Every screen is designed around the people who report, assign, and resolve campus waste issues. No spreadsheets, no lost messages, no guesswork.</p>
         </div>
 
         <div class="feature-grid">
@@ -165,8 +165,8 @@
           </article>
           <article class="feature-card">
             <span class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3" /><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="3" /></svg></span>
-            <h3>Smart department routing</h3>
-            <p>Category rules, default departments, and campus area ownership combine into a documented routing precedence.</p>
+            <h3>Manual admin assignment</h3>
+            <p>The admin reviews every report and hands it to the Facility Manager best placed to handle it, with an optional note.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg></span>
@@ -181,7 +181,7 @@
           <article class="feature-card">
             <span class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></svg></span>
             <h3>Operations overview</h3>
-            <p>See open workload by department, high-priority items, routing gaps, and the latest submissions in one place.</p>
+            <p>See open workload by department, high-priority items, unassigned reports, and the latest submissions in one place.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18" /><path d="M8 17V9M13 17V5M18 17v-5" /></svg></span>
@@ -196,7 +196,7 @@
       <div class="container">
         <div class="landing-section-head">
           <span class="eyebrow"><span class="dot"></span>The loop</span>
-          <h2>Report, route, resolve, learn.</h2>
+          <h2>Report, assign, resolve, learn.</h2>
           <p>A clean handover at every stage keeps reports moving and makes the data trustworthy.</p>
         </div>
         <div class="workflow">
@@ -205,8 +205,8 @@
             <p>Users submit a titled issue with category, priority, building, area, floor, room, photos, and landmarks.</p>
           </article>
           <article class="workflow-step">
-            <h3>Route</h3>
-            <p>Rules resolve the responsible department automatically. Unmatched reports wait in a clear manual routing queue.</p>
+            <h3>Assign</h3>
+            <p>The admin reviews each new report and assigns it to a Facility Manager. Until then it waits in a clear unassigned queue.</p>
           </article>
           <article class="workflow-step">
             <h3>Resolve</h3>
@@ -240,7 +240,7 @@
             <h3>Super Admin</h3>
             <p>Run the full platform with configuration, account management, and analytics control.</p>
             <ul>
-              <li>Configure departments, categories, and routing rules</li>
+              <li>Review reports and assign them to Facility Managers</li>
               <li>Manage users and facility manager accounts</li>
               <li>Export filtered complaint records as CSV</li>
             </ul>
@@ -249,7 +249,7 @@
             <h3>Facility Manager</h3>
             <p>A focused queue that shows exactly what needs attention.</p>
             <ul>
-              <li>See only reports in your department</li>
+              <li>See only the reports the admin assigned to you</li>
               <li>Record the assigned cleaning crew or team</li>
               <li>Close with a verified resolution note</li>
             </ul>
@@ -286,7 +286,7 @@
           </details>
           <details class="faq-item">
             <summary>What happens after I submit a report?</summary>
-            <p>The system routes it to a responsible department using category rules, then a category default, then the campus area's owning department. If none match, it enters the admin manual routing queue.</p>
+            <p>The admin reviews it and assigns it to a Facility Manager. That manager arranges a cleaning crew and closes the report with a resolution note.</p>
           </details>
           <details class="faq-item">
             <summary>How do I know the issue was fixed?</summary>
@@ -311,7 +311,7 @@
             </span>
             <span class="brand-text"><span>CampusCycle</span><small>Waste Reporting &amp; Management</small></span>
           </a>
-          <p class="small muted mt-4" style="max-width:32ch">A smarter loop for campus waste: report, route, resolve, and learn.</p>
+          <p class="small muted mt-4" style="max-width:32ch">A smarter loop for campus waste: report, assign, resolve, and learn.</p>
         </div>
         <div class="footer-col">
           <h4>System</h4>
@@ -334,7 +334,7 @@
           <ul>
             <li><a href="#faq">FAQ</a></li>
             <li><a href="#roles">Account types</a></li>
-            <li><a href="#workflow">Routing logic</a></li>
+            <li><a href="#workflow">How it works</a></li>
           </ul>
         </div>
       </div>
