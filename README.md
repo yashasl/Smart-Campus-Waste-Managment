@@ -110,7 +110,7 @@ python -m venv .venv
 # source .venv/bin/activate   # macOS/Linux
 
 pip install --upgrade pip
-pip install -r requirements.txt
+pip install -r ../requirements.txt   # requirements.txt lives at the repository root
 ```
 
 ### Local PostgreSQL database
@@ -349,3 +349,4 @@ Thanks to everyone who has contributed to this project.
 - Project maintained by [yashasl](https://github.com/yashasl)
 - README and documentation improvements by [sahithi0422](https://github.com/sahithi0422)
 - Documentation improvements by [snehasacharya908](https://github.com/snehasacharya908)
+- Documentation fixes by [rohithaskarna-arch](https://github.com/rohithaskarna-arch)
